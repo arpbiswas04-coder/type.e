@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>@view-transition { navigation: auto; }</style>
   <script>if (localStorage.getItem("typee-theme") === "dark") document.documentElement.classList.add("night");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type.e — Type Smarter. Improve Faster.</title>
@@ -26,7 +27,6 @@
        ====================================================================== -->
   <header class="app-header">
     <div class="header-left">
-      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> Back</button>
       <a href="home.html" class="brand-logo" aria-label="Type.e Home">
         <span class="brand-text"><img src="../assets/fox-face.jpg" alt="">type<span>.e</span></span>
       </a>
@@ -42,7 +42,7 @@
 
     <div class="header-tools"><button class="btn-sm" id="theme" aria-label="Dark theme" aria-pressed="false">Dark</button>
       <button type="button" id="btn-sound-toggle" class="btn-sm" aria-label="Toggle Sound Effects">
-        🔇 SOUND: OFF
+        Sound
       </button>
     </div>
   </header>
@@ -88,7 +88,7 @@
                         <option value="html">HTML5</option>
                         <option value="css">CSS3</option>
                         <option value="sql">SQL</option>
-                        <option value="random">🎲 Random Language</option>
+                        <option value="random">Random language</option>
                       </select>
                     </div>
 
@@ -107,11 +107,13 @@
       <fieldset><legend>Duration</legend><div class="segments"><button class="opt-time" data-val="30">30s</button>
 <button class="opt-time" data-val="60">60s</button>
 <button class="opt-time" data-val="120">120s</button></div></fieldset>
-      <details><summary>Keyboard layout · <span id="layout-name"></span></summary>
-        <div class="segments"><button class="opt-layout" data-val="qwerty">qwerty</button>
-<button class="opt-layout" data-val="dvorak">dvorak</button>
-<button class="opt-layout" data-val="colemak">colemak</button></div>
-      </details>
+      <label class="layout-choice">Keyboard layout
+        <select id="layout-choice">
+          <option value="qwerty">QWERTY</option>
+          <option value="dvorak">Dvorak</option>
+          <option value="colemak">Colemak</option>
+        </select>
+      </label>
       <button class="start" id="btn-enter-arena">Start race <span aria-hidden="true">→</span></button>
     </section>
     <a id="recent" href="analytics.html"></a>
@@ -122,10 +124,7 @@
   <!-- Client-Side Modules -->
   <script src="../js/storage.js"></script>
   <script src="../js/settings.js"></script>
-  <script src="../js/typing-engine.js"></script>
-  <script src="../js/keyboard.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/arcade.js"></script>
 </body>
 </html>
-

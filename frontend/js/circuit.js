@@ -61,10 +61,10 @@ function foxCircuit(T){
       const p=pose(r.meters,r.you?-4:r.lane<0?6:0);
       ctx.beginPath();ctx.arc(...xy(p),r.you?12:10,0,Math.PI*2);
       ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();
-      ctx.fillStyle=r.you?'#ff621c':r.ghost?'#57ffc8':i?'#cb79ff':'#09baff';ctx.fill();
-      if(r.name==='Friend'){
-        ctx.fillStyle='#78ddff';ctx.font='bold 20px Arial';
-        ctx.fillText('Friend '+(1+Math.floor(r.meters/lap)),158,178);
+      ctx.fillStyle=r.you?'#ff621c':r.ghost?'#57ffc8':['#09baff','#cb79ff','#57ffc8'][i];ctx.fill();
+      if(r.online){
+        ctx.font='bold 18px Arial';
+        ctx.fillText(r.name,154,174+i*20,115);
       }
     }
   }

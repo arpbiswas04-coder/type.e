@@ -31,6 +31,16 @@ function drive(value, target) {
 
 class RaceEngine {
   init(){
+    // Tablet keyboards can shrink the visual viewport without resizing the page.
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const fitRace = () => {
+        if (viewport.scale === 1) byId('arena').style.setProperty('--race-height', viewport.height+'px');
+      };
+      viewport.addEventListener('resize', fitRace);
+      fitRace();
+    }
+    this.name=driverName();
     this.track=foxCircuit(THREE);
     this.scene = createCoast(byId('world'),this.track);
     const focus = () => engine.inputEl.focus({preventScroll:true});
@@ -48,11 +58,15 @@ class RaceEngine {
     for(const id of ['theme','btn-sound-toggle']) byId(id).addEventListener('click',focus);
     document.addEventListener('keydown',e=>{
       if(e.altKey && e.code==='KeyR' && !this.friend && engine.status!=='FINISHED'){e.preventDefault();this.retry()}
-      if(e.key==='Escape'){byId('gear').hidden=true;focus()}
+      if(e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();if(!byId('gear').hidden){byId('gear').hidden=true;focus()}else this.menu()}
     });
+    const menu=byId('race-menu');
+    byId('pause').onclick=()=>this.menu();
+    byId('resume').onclick=()=>this.resume();
+    menu.oncancel=e=>{e.preventDefault();this.resume()};
     const frame=now=>{
       requestAnimationFrame(frame);
-      if(!this.car || engine.status==='FINISHED' || document.hidden || now-this.lastFrame<16) return;
+      if(this.pausedAt || !this.car || engine.status==='FINISHED' || document.hidden || now-this.lastFrame<16) return;
       this.lastFrame=now;
       this.render(now);
       if(this.pendingStart){
@@ -77,6 +91,7 @@ class RaceEngine {
     if(this.friend) this.lobby(params.get('room'));
   }
   retry(){
+    this.pausedAt=0;byId("race-menu").close();
     if(this.friend) return location.assign('race.html?friends');
     byId('modal-results').classList.remove('active');
     byId('arena').inert=false;
@@ -108,6 +123,7 @@ class RaceEngine {
     this.scene.reset();
   }
   countdown(start){
+    this.countEnd=start;
     engine.status='COUNTDOWN';
     engine.inputEl.disabled=true;
     clearTimeout(this.countTask);
@@ -127,19 +143,16 @@ class RaceEngine {
     };
     tick();
   }
-  updateLiveRace(progress,wpm,time){
+  updateLiveRace(time){
     const next=drive(engine.inputEl.value,engine.passageText);
     if(next.boosts>this.car.boosts){
-      const sentence=next.sentences>this.car.sentences,combo=next.combos>this.car.combos;
-      const bonus=30*(next.boosts-this.car.boosts)+(sentence?20:0)-(combo?15:0);
-      this.reward=(sentence?'Perfect sentence':combo?'5 words':'Nitro')+' +'+bonus+' m';
       this.boostEnd=performance.now()+1600;
     }
     this.car=next;
     if(this.trace.at(-1)[1]!==next.meters) this.trace.push([time,next.meters]);
   }
   rivals(t){
-    if(this.friend) return [{name:'Friend',meters:this.other?.score||0,lane:-3}];
+    if(this.friend)return (this.others||[]).map((p,i)=>({name:p.name,meters:p.score,lane:[-3,3,-5.65][i],online:true}));
     const drivers=[.78,1.12].map((factor,i)=>({
       name:i?'Pip':'Rio',lane:i?3.3:(this.ghost?-2.75:-3.3),
       meters:Math.floor(Math.max(0,t*this.pace*factor/12+Math.sin(t*.8+i)*.65))*4
@@ -156,7 +169,7 @@ class RaceEngine {
     const cars=this.rivals(t), c=this.car;
     if(engine.status==='RUNNING'){
       byId('race-clock').style.transform='scaleX('+Math.max(0,1-t/engine.totalDuration)+')';
-      if(this.friend)label('signal',this.other?.offline?'Friend disconnected':'');
+      if(this.friend)label('signal',this.others?.some(p=>p.offline)?'Driver disconnected':'');
     }
     this.track.drawMap(c.meters,cars);
     this.scene.draw(c.meters,cars,now,c.shield,now<this.boostEnd,c.chain);
@@ -168,64 +181,130 @@ class RaceEngine {
     if(!res.ok) throw Error(data.error);
     return data;
   }
+  menu(){
+    const modal=byId('race-menu');
+    if(modal.open||engine.status==='FINISHED')return;
+    byId('gear').hidden=true;
+    modal.querySelector('h2').textContent=this.friend?'Race menu':'Race paused';
+    label('pause-note',this.friend?'Room races stay live. Restart leaves this room and opens a new lobby.':'Your time and progress are saved while paused.');
+    byId('btn-restart').hidden=this.friend&&!this.start;
+    if(!this.friend){
+      this.pausedAt=Date.now();
+      engine.stopTimer();
+      engine.inputEl.disabled=true;
+      clearTimeout(this.countTask);
+    }
+    modal.showModal();
+  }
+  resume(){
+    byId('race-menu').close();
+    if(this.pausedAt){
+      const delay=Date.now()-this.pausedAt;
+      this.pausedAt=0;
+      if(engine.status==='RUNNING'){
+        engine.inputEl.disabled=false;
+        this.boostEnd+=delay;
+        engine.startTest(engine.startTime+delay);
+      }else if(!this.pendingStart)this.countdown(this.countEnd+delay);
+    }
+    if(!engine.inputEl.disabled)engine.inputEl.focus({preventScroll:true});
+  }
   lobby(id){
-    const panel=byId('lobby'), btn=byId('room-action'), invite=byId('invite');
+    const panel=byId('lobby'), start=byId('room-action'), invite=byId('invite');
     panel.hidden=false;
     engine.inputEl.disabled=true;
-    byId('btn-restart').hidden=byId('friends').hidden=true;
+    byId('friends').hidden=true;
+    byId('room-id').value=(id||'').toUpperCase();
     const note=text=>label('room-note',text);
-    note(this.guest?'Join to start a shared countdown.':'Both drivers get the same text. Anyone with your link can see the passage, including custom text.');
-    btn.textContent=this.guest?'Join race':'Create link';
-    btn.onclick=async()=>{
-      btn.disabled=true;
+    note('2–4 drivers on the same server. Creating a room shares your passage, including custom text.');
+    if(new URLSearchParams(location.search).has('join')){
+      byId('create-room').hidden=true;
+      note('Join with a room ID. To host, enter at least 15 characters on Home.');
+    }
+    const profile=byId('room-driver');
+    const showName=()=>{this.name=driverName();profile.textContent=this.name+' · Edit name'};
+    showName();
+    profile.onclick=async()=>{await driverIntro(true);showName()};
+    const enter=async guest=>{
+      const entry=byId('room-entry');
+      entry.inert=profile.disabled=true;
       try{
-        const data=await this.request(this.guest?{action:'join',id}:{action:'create',text:engine.passageText,duration:engine.totalDuration});
-        this.failures=0; this.id=id||data.id;
-        this.token=data.token;
-        if(this.guest){
+        const state=TypeEStorage.get();
+        const payload=guest?{action:'join',id:byId('room-id').value.trim().toUpperCase()}:
+          {action:'create',text:engine.passageText,duration:engine.totalDuration,
+           language:engine.activeProgrammingLanguage,level:engine.activeProgrammingLanguage?engine.activeProgrammingDifficulty:state.promptChoice==='custom'?'custom':state.difficulty};
+        const data=await this.request({...payload,name:this.name});
+        this.failures=0;this.id=data.id;this.token=data.token;this.guest=guest;
+        if(guest){
           engine.setupTest(data.text);
           engine.inputEl.disabled=true;
           engine.totalDuration=engine.timeRemaining=data.duration;
-          engine.updateTelemetryUI();
-          btn.hidden=true;
-        }else{
-          const url=new URL('race.html',location.href);
-          if(data.lan && ['localhost','127.0.0.1'].includes(url.hostname)) url.hostname=data.lan;
-          url.searchParams.set('room',this.id);
-          invite.value=url.href;
-          invite.hidden=false;
-          note('Waiting for a friend. Share this link on the same network. The countdown starts when they join.');
-          btn.textContent='Copy link';
-          btn.onclick=async()=>{
-            invite.select();
-            try{await navigator.clipboard.writeText(invite.value);btn.textContent='Copied'}catch{btn.textContent='Select and copy'}
-          };
+          this.code=!!data.language;
+          this.roomLanguage=data.language;
+          this.roomLevel=data.level;
         }
+        const url=new URL('race.html',location.href);
+        if(data.lan && ['localhost','127.0.0.1'].includes(url.hostname))url.hostname=data.lan;
+        url.searchParams.set('room',this.id);
+        invite.value=url.href;
+        profile.hidden=entry.hidden=true;
+        byId('waiting').hidden=false;
+        label('room-code',this.id);
+        start.hidden=guest;
+        note(guest?'Waiting for the host to start.':'Share the ID with friends. Start with 2–4 drivers.');
+        window.addEventListener('pagehide',()=>{
+          fetch('/api/race',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({action:'leave',id:this.id,token:this.token})}).catch(()=>{});
+        },{once:true});
         this.sync();
-      }catch(e){note(e.message)}
-      finally{btn.disabled=false}
+      }catch(e){note(e.message);entry.inert=profile.disabled=false}
+    };
+    byId('create-room').onclick=()=>enter(false);
+    byId('join-room').onsubmit=e=>{e.preventDefault();enter(true)};
+    byId('copy-room').onclick=async()=>{
+      try{await navigator.clipboard.writeText(invite.value);label('copy-room','Link copied')}
+      catch{invite.hidden=false;invite.select();label('copy-room','Select and copy')}
+    };
+    start.onclick=async()=>{
+      start.disabled=true;
+      try{await this.request({action:'start',id:this.id,token:this.token})}
+      catch(e){note(e.message);start.disabled=false}
     };
   }
   async sync(){
     try{
-      const sent=Date.now();
-      const finished=engine.status==='FINISHED';
+      const sent=Date.now(), finished=engine.status==='FINISHED';
       const data=await this.request({action:'sync',id:this.id,token:this.token,score:this.car.meters,wpm:engine.liveWPM,done:finished,elapsed:this.finishTime});
-      this.other=data.rival;
-      if(data.start && !this.start){
+      this.others=data.players.filter(p=>!p.you);
+      if(!data.start){
+        byId('room-action').disabled=!this.others.length;
+        byId('drivers').replaceChildren(...data.players.map((p,i)=>{
+          const row=document.createElement('li');
+          row.textContent=p.name+(i===0?' · Host':'')+(p.you?' · You':'');
+          return row;
+        }));
+      }else if(!this.start){
         this.start=data.start-data.now+Math.round((sent+Date.now())/2);
         byId('lobby').hidden=true;
         this.countdown(this.start);
+        if(byId('race-menu').open)byId('btn-restart').hidden=false;
       }
-      if(finished && (this.other.done||this.other.offline||Date.now()>this.start+engine.totalDuration*1000+1800)){
-        const diff=this.car.meters-this.other.score || (this.other.done?this.other.elapsed-this.finishTime:0);
-        label('race-winner-banner',this.other.offline&&!this.other.done?'Friend disconnected':diff===0?'Dead heat':diff>0?'You won!':'Your friend won');
-        label('friend-distance',this.other.score+' m');
-        label('friend-speed',this.other.wpm);
-        byId('friend-report').hidden=false;
-        const record=this.record;
-        record.wonRace=diff>0;
-        record.outcome=byId('race-winner-banner').textContent;
+      if(finished && (this.others.every(p=>p.done||p.offline)||Date.now()>this.start+engine.totalDuration*1000+3200)){
+        const compare=(a,b)=>Number(a.offline)-Number(b.offline)||b.score-a.score||(a.elapsed??engine.totalDuration)-(b.elapsed??engine.totalDuration);
+        const order=data.players.sort(compare),me=order.find(p=>p.you);
+        const place=1+order.filter(p=>compare(p,me)<0).length;
+        const tied=order.some(p=>!p.you && compare(p,me)===0);
+        label('race-winner-banner',(tied?'Tied · ':'')+'Place '+place+' of '+order.length);
+        const report=byId('friend-report');
+        report.hidden=false;
+        report.replaceChildren(...order.map(p=>{
+          const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+          dt.textContent=p.name+(p.you?' · You':'');
+          dd.textContent=p.offline?'Left':p.score+' m · '+p.wpm+' WPM';
+          row.append(dt,dd);return row;
+        }));
+        this.record.wonRace=place===1&&!tied;
+        this.record.outcome=byId('race-winner-banner').textContent;
         TypeEStorage.save();
         return;
       }
@@ -233,15 +312,16 @@ class RaceEngine {
     }catch(e){
       label('room-note',e.message);
       label('signal','Connection lost');
-      if(engine.status==='FINISHED' || (this.start && Date.now()>this.start+engine.totalDuration*1000+6000)){
-        label('race-winner-banner','Connection lost · Local result');
-        return;
+      if(++this.failures>=4){
+        if(!this.start)label('room-note','Room unavailable. Return home to try again.');
+        else label('race-winner-banner','Connection lost · Local result');
+        if(!this.start||engine.status==='FINISHED')return;
       }
-      if(!this.start && ++this.failures>=3){label('room-note','Room unavailable. Reload to try again.');return}
     }
-    setTimeout(()=>this.sync(),this.start?180:550);
+    setTimeout(()=>this.sync(),this.start?200:450);
   }
-  onRaceComplete(timeline,finalWPM,accuracy,correctChars,incorrectChars){
+  onRaceComplete(finalWPM,accuracy,correctChars,incorrectChars){
+    byId('race-menu').close();
     clearTimeout(this.countTask);
     label('count','');
     byId('keytray').hidden=true;
@@ -255,7 +335,7 @@ class RaceEngine {
     const rank=1+rivals.filter(r=>r.meters>this.car.meters ||
       (r.ghost && r.meters===this.car.meters && elapsedSec-this.previous.elapsed>=.01)).length;
     const playerWon=rank===1;
-    let message=this.friend?'Waiting for friend to finish…':'Place '+rank+' of '+(rivals.length+1);
+    let message=this.friend?'Waiting for drivers…':'Place '+rank+' of '+(rivals.length+1);
     if(!this.friend){
       if(this.ghost){
         const delta=this.car.meters-this.ghost.at(-1)[1];
@@ -273,9 +353,6 @@ class RaceEngine {
     label('run-combos',this.car.combos);
     label('run-saves',this.car.saves);
     const outcomeClass=playerWon?'winner-player':'winner-ghost';
-    const saveRecord=()=>{
-      this.record=(isProgramming?state.programmingHistory:state.testHistory)[0];
-    };
     if (isProgramming) {
       // Update Programming Personal Bests
       const ppb = state.programmingPersonalBests || { highestWPM: 0, bestAccuracy: 0, best30s: 0, best60s: 0, best120s: 0, totalTests: 0, totalCharsTyped: 0 };
@@ -289,8 +366,8 @@ class RaceEngine {
       state.programmingPersonalBests = ppb;
 
       // Save Programming History Archive Record
-      const lang = (state.programmingLanguage || "javascript").toUpperCase();
-      const diff = (state.programmingDifficulty || "intermediate").toUpperCase();
+      const lang = (this.roomLanguage || engine.activeProgrammingLanguage || state.programmingLanguage || "javascript").toUpperCase();
+      const diff = (this.roomLevel || state.programmingDifficulty || "intermediate").toUpperCase();
 
       if (!Array.isArray(state.programmingHistory)) state.programmingHistory = [];
       state.programmingHistory.unshift({
@@ -327,7 +404,7 @@ class RaceEngine {
         wpm: finalWPM,
         accuracy: accuracy,
         duration: duration,
-        difficulty: this.guest ? "custom" : state.difficulty,
+        difficulty: this.roomLevel || state.difficulty,
         correctChars: correctChars,
         incorrectChars: incorrectChars,
         wonRace: playerWon
@@ -335,7 +412,8 @@ class RaceEngine {
       if (state.testHistory.length > 60) state.testHistory.pop();
     }
 
-    saveRecord(); window.TypeEStorage.save();
+    this.record=(isProgramming?state.programmingHistory:state.testHistory)[0];
+    window.TypeEStorage.save();
 
     if (window.TypeESettings) {
       window.TypeESettings.synth.playFinish(playerWon);
@@ -361,8 +439,8 @@ class RaceEngine {
     if (isProgramming) {
       if (titleEl) titleEl.textContent = "Code results";
       if (metaBox) metaBox.style.display = "flex";
-      if (langBadge) langBadge.textContent = (state.programmingLanguage || "javascript").toUpperCase();
-      if (diffBadge) diffBadge.textContent = (state.programmingDifficulty || "intermediate").toUpperCase();
+      if (langBadge) langBadge.textContent = (this.roomLanguage || engine.activeProgrammingLanguage || state.programmingLanguage || "javascript").toUpperCase();
+      if (diffBadge) diffBadge.textContent = (this.roomLevel || state.programmingDifficulty || "intermediate").toUpperCase();
       if (analyticsBtn) {
         analyticsBtn.textContent = "Stats ↗";
         analyticsBtn.onclick = () => { window.location.href = "analytics.html#programming-section"; };
@@ -398,9 +476,3 @@ class RaceEngine {
 }
 
 window.TypeERace = new RaceEngine();
-
-
-
-
-
-

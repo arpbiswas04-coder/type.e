@@ -42,31 +42,15 @@ mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inli
 .setup button,.setup select,.setup textarea,.start {border:2px solid #171717;background:white;font:700 15px var(--font-main);padding:10px 3px;color:#171717;text-transform:capitalize}
 .setup button:hover,.setup button.active {box-shadow:2px 2px #171717;background:#fff4b8}
 .setup button.active {background:var(--color-primary)}
-.setup .opt-layout {text-transform:uppercase}
 .setup .start,.start {display:flex;justify-content:space-between;align-items:center;background:var(--color-primary);box-shadow:4px 4px #171717;padding:13px 18px;font:800 21px var(--font-display);text-transform:uppercase;text-decoration:none}
 .setup .start:hover,.start:hover {transform:translate(-1px,-1px);background:#ffca19}
 .setup textarea,.setup select {display:block;width:100%;padding:9px;text-transform:none;margin-top:6px}
 .setup textarea {min-height:96px;resize:vertical;font-weight:500}
 .prog-config-group + .prog-config-group {margin-top:12px}
-.prog-diff-pill {font-size:13px!important}
 
 /* Compact circuit with adjacent timing */
-.race-container,.practice-container,.analytics-container {width:min(1120px,95%);margin:0 auto;padding:18px 0 40px;gap:16px}
-.race-container {display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:stretch}
-.race-split-grid,.typing-stage {display:contents}
-.telemetry-sidebar {position:static;grid-column:2;grid-row:1}
-.telemetry-sidebar .neo-card {height:100%;padding:14px}
-.telemetry-sidebar .panel-header,.hero-metric>div:last-child {display:none}
-.race-container > .race-split-grid .typing-stage > * {grid-column:1/-1}
-.circuit-arena-card {padding:12px}
-.circuit-header-bar {margin-bottom:8px;gap:6px;flex-wrap:wrap}
-#racing-circuit-svg {height:auto;aspect-ratio:1360/380}
-.svg-circuit-wrapper {border-width:1px}
-.car-telemetry-pill {padding:3px 8px;border:none;box-shadow:none;font-size:13px}
-.circuit-telemetry-row {margin-top:7px}
-.metric-card,.practice-hud-card,.pb-card {box-shadow:none;border:1px solid #aba99e;padding:9px}
-.metric-card.hero-metric {padding:8px}
-.metric-card.hero-metric .metric-num {font-size:34px}
+.practice-container,.analytics-container {width:min(1120px,95%);margin:0 auto;padding:18px 0 40px;gap:16px}
+.practice-hud-card,.pb-card {box-shadow:none;border:1px solid #aba99e;padding:9px}
 .passage-card,.practice-stage-card,.practice-banner-card,.practice-config-card {padding:16px;gap:10px}
 .passage-display,.practice-passage-display {
   font-size:clamp(18px,1.65vw,22px);line-height:1.65;letter-spacing:0;
@@ -77,17 +61,12 @@ mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inli
 .char.char-current {animation:none;outline:none;box-shadow:inset 2px 0 #171717;background:#ffe352}
 .char.char-correct {background:transparent;color:var(--color-correct);font-weight:inherit}
 .char.char-incorrect {font-weight:inherit}
-.weak-keys-strip {padding:9px 14px;box-shadow:none}
 .display-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .display-tools small {margin-left:auto;color:var(--color-muted)}
 .keyboard-card {overflow:auto}
 .virtual-kb {min-width:0}
 .focused :is(.circuit-arena-card,.weak-keys-strip,.practice-config-card,.practice-banner-card) {display:none}
-.focused .race-container {display:flex;flex-direction:column}
 .focused main {margin:auto}
-.focused .telemetry-sidebar .neo-card>div:last-child {display:none}
-.focused .sidebar-metrics-grid {display:flex}
-.focused .metric-card {flex:1}
 
 /* Training and records */
 .practice-container {display:grid;grid-template-columns:2fr 1fr;align-items:stretch}
@@ -112,17 +91,9 @@ mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inli
 @media(max-width:960px) {
   .app-header {padding:9px 2%;display:flex}
   .app-header .nav-link {padding:9px 12px}
-  .race-container {grid-template-columns:1fr}
-  .telemetry-sidebar {grid-column:1;grid-row:2}
-  .telemetry-sidebar .neo-card {padding:8px;display:flex;align-items:center;gap:12px}
-  .telemetry-sidebar .neo-card>div:last-child {display:none}
-  .sidebar-metrics-grid {display:flex;flex:1;gap:6px}
-  .metric-card,.metric-card.hero-metric {flex:1;padding:4px}
-  .metric-card.hero-metric .metric-num {font-size:22px}
   .practice-container {grid-template-columns:1fr}
   .practice-banner-card {grid-row:3}
   .practice-stage-card {grid-row:2}
-  .circuit-arena-card {padding:8px}
   .launch {gap:4%;grid-template-columns: .85fr 1.15fr}
 }
 @media(max-width:760px) {
@@ -142,21 +113,17 @@ mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inli
   .setup {margin-top:18px;gap:14px;padding:16px;box-shadow:4px 4px}
   .setup h2 {font-size:22px}
   .setup button:not(.start) {font-size:13px}
-  .setup .prog-diff-pill {font-size:11px!important}
-  .race-container,.practice-container,.analytics-container {gap:12px;width:93%;padding-top:12px}
+  .practice-container,.analytics-container {gap:12px;width:93%;padding-top:12px}
   .pb-showcase-grid,.summary-grid,.focus-selector-grid {grid-template-columns:repeat(2,1fr)}
   .focus-btn-desc,.display-tools small,.circuit-title-group,.status-pill,.practice-stage-card .badge {display:none}
   .delta-badge {font-size:11px;width:100%;text-align:center}
-  .circuit-telemetry-row {gap:4px}
-  .car-telemetry-pill {flex-wrap:wrap;padding:0;font-size:11px;gap:3px}
-  .car-telemetry-pill strong {font-size:11px!important}
   .passage-card,.practice-stage-card,.practice-config-card,.practice-banner-card,.keyboard-card,.chart-box,.archives-table-card {padding:10px}
   .practice-hud-grid {grid-template-columns:1fr 1fr}
   .panel-header h2 {font-size:16px!important}
   .practice-config-card .panel-header,.practice-stage-card .panel-header {gap:6px}
   .practice-config-card .focus-btn {padding:8px 2px}
   .focus-btn-title {font-size:12px}
-  .weak-keys-strip,.weak-keys-left,.panel-header>div {flex-wrap:wrap}
+  .panel-header>div {flex-wrap:wrap}
   .analytics-container .panel-header .badge {display:none}
   .modal-footer>* {flex:auto}
   .results-grid {grid-template-columns:1fr}
@@ -226,14 +193,6 @@ mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inli
 }
 @media(max-height:520px) and (orientation:landscape) {
   .app-header {position:static}
-  .race-container {grid-template-columns:minmax(0,1fr) minmax(210px,36%)}
-  .telemetry-sidebar {grid-column:2;grid-row:1}
-  .telemetry-sidebar .neo-card {display:grid;align-content:center}
-  .telemetry-sidebar .neo-card>div:last-child,.circuit-header-bar {display:none}
-  .sidebar-metrics-grid {display:flex}
-  .sidebar-metrics-grid .metric-card {flex:1;padding:4px 0}
-  .sidebar-metrics-grid .metric-num {font-size:18px!important}
-  .metric-card .metric-label {font-size:9px}
 }
 .finger-hint {font:700 13px var(--font-mono);color:var(--color-muted)}
 .finger-hint:empty {display:none}

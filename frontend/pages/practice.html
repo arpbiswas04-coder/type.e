@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>@view-transition { navigation: auto; }</style>
   <script>if (localStorage.getItem("typee-theme") === "dark") document.documentElement.classList.add("night");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type.e — Targeted Practice Arena</title>
@@ -27,7 +28,9 @@
        ====================================================================== -->
   <header class="app-header">
     <div class="header-left">
-      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> Back</button>
+      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go back" title="Go back">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
       <a href="home.html" class="brand-logo" aria-label="Type.e Home">
         <span class="brand-text"><img src="../assets/fox-face.jpg" alt="">type<span>.e</span></span>
       </a>
@@ -43,7 +46,7 @@
 
     <div class="header-tools"><button class="btn-sm" id="theme" aria-label="Dark theme" aria-pressed="false">Dark</button>
       <button type="button" id="btn-sound-toggle" class="btn-sm" aria-label="Toggle Sound Effects">
-        🔇 SOUND: OFF
+        Sound
       </button>
     </div>
   </header>
@@ -155,7 +158,7 @@
       </div>
       <div class="modal-body">
         <div class="coach-fox" aria-hidden="true"></div><div id="practice-result-banner" class="race-outcome-banner winner-player">
-          🌟 DRILL FINISHED!
+          Drill complete
         </div>
 
         <div class="results-grid">

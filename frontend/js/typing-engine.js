@@ -270,7 +270,6 @@ class TypingEngine {
     this.totalAttempted = 0;
     this.liveWPM = 0;
     this.liveAccuracy = 100;
-    this.recordedTimeline = [];
     this.lastAccepted="";
     this.inputEl = null;
     this.displayEl = null;
@@ -310,7 +309,6 @@ class TypingEngine {
     this.totalDuration = state.duration || 60;
     this.timeRemaining = this.totalDuration;
     this.startTime = null;
-    this.recordedTimeline = [];
     this.correctChars = 0;
     this.incorrectChars = 0;
     this.totalAttempted = 0;
@@ -320,7 +318,7 @@ class TypingEngine {
 
     // Choice logic: Custom text takes precedence if chosen
     if (customText) {
-      this.passageText = customText.trim();
+      this.passageText = customText;
       this.activeProgrammingLanguage = null;
     } else if (state.promptChoice === "custom" && state.customPassage && state.customPassage.trim().length > 0) {
       this.passageText = state.customPassage.trim();
@@ -376,8 +374,6 @@ class TypingEngine {
     }
 
     this.renderPassageSpans();
-    this.updateTelemetryUI();
-    this.updateStatusUI("READY");
     if (window.TypeERace) {
       window.TypeERace.resetRace();
     }
@@ -403,7 +399,6 @@ class TypingEngine {
     }
 
     this.displayEl.appendChild(frag);
-    this.updateProgressBar(0);
   }
 
   handleSingleSourceInput(e) {
@@ -471,7 +466,6 @@ class TypingEngine {
 
     this.updateHighlights(currentVal);
     this.calcStats();
-    this.updateTelemetryUI();
     this.sampleRaceProgress();
 
     // Check completion
@@ -535,15 +529,6 @@ class TypingEngine {
       box.scrollLeft = Math.max(0,active.offsetLeft-box.clientWidth*.22);
     }
 
-    const pct = Math.min(100, Math.round((currentVal.length / this.chars.length) * 100));
-    this.updateProgressBar(pct);
-  }
-
-  updateProgressBar(pct) {
-    const bar = document.querySelector("#passage-progress-fill");
-    const label = document.querySelector("#passage-progress-text");
-    if (bar) bar.style.width = `${pct}%`;
-    if (label) label.textContent = `${pct}% (${this.currentIndex}/${this.chars.length})`;
   }
 
   handleAuxiliaryKeyDown(e) {
@@ -601,7 +586,6 @@ class TypingEngine {
   startTest(start = Date.now()) {
     this.status = "RUNNING";
     this.startTime = start;
-    this.updateStatusUI("RUNNING");
     if (window.TypeESettings) window.TypeESettings.synth.playCountdown(true);
 
     this.stopTimer();
@@ -612,7 +596,6 @@ class TypingEngine {
       if (remaining===this.timeRemaining) return;
       this.timeRemaining=remaining;
       this.calcStats();
-      this.updateTelemetryUI();
       this.sampleRaceProgress();
 
       if (this.timeRemaining <= 0) {
@@ -643,17 +626,7 @@ class TypingEngine {
   sampleRaceProgress() {
     if (!this.startTime) return;
     const elapsedSec = parseFloat(((Date.now() - this.startTime) / 1000).toFixed(2));
-    const progress = parseFloat((this.currentIndex / Math.max(1, this.chars.length)).toFixed(3));
-
-    this.recordedTimeline.push({
-      time: elapsedSec,
-      progress: Math.min(1, progress),
-      wpm: this.liveWPM
-    });
-
-    if (window.TypeERace) {
-      window.TypeERace.updateLiveRace(progress, this.liveWPM, elapsedSec);
-    }
+    window.TypeERace.updateLiveRace(elapsedSec);
   }
 
   completeTest() {
@@ -663,44 +636,13 @@ class TypingEngine {
     if (this.inputEl) this.inputEl.disabled = true;
 
     this.calcStats();
-    this.updateStatusUI("FINISHED");
-    this.updateTelemetryUI();
     this.sampleRaceProgress();
 
     if (window.TypeERace) {
-      window.TypeERace.onRaceComplete(this.recordedTimeline, this.liveWPM, this.liveAccuracy, this.correctChars, this.misses.length, this.totalDuration - this.timeRemaining);
+      window.TypeERace.onRaceComplete(this.liveWPM, this.liveAccuracy, this.correctChars, this.misses.length);
     }
   }
 
-  updateTelemetryUI() {
-    const setTxt = (id, val) => {
-      const el = document.querySelector(id);
-      if (el) el.textContent = val;
-    };
-
-    setTxt("#stat-wpm", this.liveWPM);
-    setTxt("#stat-accuracy", `${this.liveAccuracy}%`);
-    setTxt("#stat-timer", `${this.timeRemaining}s`);
-    setTxt("#stat-total-chars", this.totalAttempted);
-    setTxt("#stat-correct-chars", this.correctChars);
-    setTxt("#stat-incorrect-chars", this.incorrectChars);
-  }
-
-  updateStatusUI(st) {
-    const pill = document.querySelector("#test-status-pill");
-    if (!pill) return;
-    pill.className = "status-pill";
-    if (st === "READY") {
-      pill.classList.add("status-ready");
-      pill.innerHTML = `Ready to race`;
-    } else if (st === "RUNNING") {
-      pill.classList.add("status-running");
-      pill.innerHTML = `Racing`;
-    } else if (st === "FINISHED") {
-      pill.classList.add("status-finished");
-      pill.innerHTML = `🏆 SPRINT FINISHED`;
-    }
-  }
 }
 
 window.TypeETyping = new TypingEngine();

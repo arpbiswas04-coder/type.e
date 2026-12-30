@@ -1,4 +1,4 @@
-// Ephemeral, two-driver races. Only the selected passage and race counters travel.
+// Ephemeral, two-to-four driver races. Only the selected passage and race counters travel.
 const {randomBytes} = require('crypto');
 const lan=Object.values(require('os').networkInterfaces()).flat().find(a=>a.family==='IPv4'&&!a.internal&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))?.address;
 const rooms = new Map();
@@ -21,36 +21,62 @@ module.exports = async function raceRoom(req,res) {
       body+=chunk;
       if(body.length>64000) return reply({error:'Passage too large'},413);
     }
-    const {action,id,token,text,duration,score,done,wpm,elapsed} = JSON.parse(body);
+
+    const {action,id,token,text,duration,score,done,wpm,elapsed,name,language,level}=JSON.parse(body);
     const now=Date.now();
+    const joining=action==='create'||action==='join';
+    if(joining && (typeof name!=='string'||!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,11}$/u.test(name)))
+      return reply({error:'Use a driver name of 1–12 letters or numbers.'},400);
+    const driver=()=>({name,token:key(),score:0,wpm:0,seen:now});
     if(action==='create'){
-      if(typeof text!=='string'||text.length<1||text.length>20000||![30,60,120].includes(duration))
+      if(typeof text!=='string'||!text.trim()||text.length>20000||![30,60,120].includes(duration))
         return reply({error:'Choose a passage up to 20,000 characters.'},400);
-      if(rooms.size>=500) return reply({error:'Rooms full. Try later.'},503);
-      const id=key(), token=key();
-      rooms.set(id,{text,duration,players:[{token,score:0,wpm:0,seen:now}],start:0,expiry:now+600000});
-      return reply({id,token,lan:['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)?lan:null});
+      if(rooms.size>=500)return reply({error:'Rooms full. Try later.'},503);
+      let code;
+      do {code=randomBytes(3).toString('hex').toUpperCase()} while(rooms.has(code));
+      const host=driver();
+      const lang=['javascript','python','c','cpp','html','css','sql'].includes(language)?language:null;
+      const difficulty=['easy','medium','hard','custom','advanced','beginner','intermediate'].includes(level)?level:'custom';
+      rooms.set(code,{text,duration,language:lang,level:difficulty,players:[host],start:0,expiry:now+600000});
+      return reply({id:code,token:host.token,lan:['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)?lan:null});
     }
-    const r=rooms.get(id);
-    if(!r||r.expiry<now) return reply({error:'Room expired. Create another race.'},404);
+    const room=rooms.get(id);
+    if(!room||room.expiry<now)return reply({error:'Room not found or expired.'},404);
+    if(!room.start){
+      if(now-room.players[0].seen>20000){rooms.delete(id);return reply({error:'Host left the room.'},410)}
+      room.players=room.players.filter(p=>now-p.seen<20000);
+    }
     if(action==='join'){
-      if(r.start||now-r.players[0].seen>10000) return reply({error:'Room is busy or the host left.'},409);
-      const token=key();
-      r.players.push({token,score:0,wpm:0,seen:now});
-      r.start=now+3000;
-      r.expiry=r.start+r.duration*1000+60000;
-      return reply({token,text:r.text,duration:r.duration,start:r.start,now});
+      if(room.start)return reply({error:'This race has started.'},409);
+      if(room.players.length>=4)return reply({error:'Room full. Four drivers already joined.'},409);
+      if(room.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return reply({error:'Name taken. Choose another driver name.'},409);
+      const guest=driver();
+      room.players.push(guest);
+      return reply({id,token:guest.token,text:room.text,duration:room.duration,language:room.language,level:room.level});
     }
-    const me=r.players.find(p=>p.token===token);
-    if(!me) return reply({error:'Rejoin the room.'},403);
+    const me=room.players.find(p=>p.token===token);
+    if(!me)return reply({error:'Rejoin the room.'},403);
     me.seen=now;
-    if(r.start && now>=r.start && !me.done && now<r.start+r.duration*1000+1500){
-      if(Number.isFinite(score)) me.score=Math.min(1e6,Math.max(0,score));
-      if(Number.isFinite(wpm)) me.wpm=Math.max(0,Math.min(9999,wpm));
-      if(done===true){me.done=now;me.elapsed=Number.isFinite(elapsed)?Math.max(0,Math.min(r.duration,elapsed)):r.duration;}
+    if(action==='leave'){
+      if(!room.start && me===room.players[0])rooms.delete(id);
+      else if(!room.start)room.players.splice(room.players.indexOf(me),1);
+      else if(!me.done)me.left=true;
+      return reply({ok:true});
     }
-    const other=r.players.find(p=>p!==me);
-    const rival=other && {score:other.score,wpm:other.wpm,done:!!other.done,elapsed:other.elapsed,offline:now-other.seen>8000};
-    return reply({now,start:r.start,rival});
+    if(action==='start'){
+      if(me!==room.players[0])return reply({error:'Only the host can start.'},403);
+      if(room.players.length<2)return reply({error:'Wait for another driver.'},409);
+      if(!room.start){
+        room.start=now+3500;
+        room.expiry=room.start+room.duration*1000+60000;
+      }
+    }
+    if(room.start && now>=room.start && !me.done && !me.left && now<room.start+room.duration*1000+3000){
+      if(Number.isFinite(score))me.score=Math.min(1e6,Math.max(0,score));
+      if(Number.isFinite(wpm))me.wpm=Math.max(0,Math.min(9999,wpm));
+      if(done===true){me.done=true;me.elapsed=Number.isFinite(elapsed)?Math.max(0,Math.min(room.duration,elapsed)):room.duration}
+    }
+    const players=room.players.map(p=>({name:p.name,you:p===me,score:p.score,wpm:p.wpm,done:!!p.done,elapsed:p.elapsed,offline:!p.done&&(!!p.left||now-p.seen>20000)}));
+    return reply({now,start:room.start,players});
   } catch {reply({error:'Invalid room request'},400)}
 }

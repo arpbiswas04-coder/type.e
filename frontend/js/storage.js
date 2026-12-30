@@ -137,17 +137,6 @@ function updateState(updates) {
   return appState;
 }
 
-function getGhostForDuration(duration) {
-  const d = String(duration || 60);
-  if (appState.ghostRecords && appState.ghostRecords[d]) {
-    return appState.ghostRecords[d];
-  }
-  if (appState.bestGhostRace && String(appState.bestGhostRace.duration) === d) {
-    return appState.bestGhostRace;
-  }
-  return null;
-}
-
 function saveGhostForDuration(duration, ghostData) {
   const d = String(duration || 60);
   if (!appState.ghostRecords) {
@@ -177,14 +166,6 @@ function savePracticeRecord(record) {
 // --------------------------------------------------------------------------
 // DEDICATED PROGRAMMING GHOST & RECORD ISOLATION
 // --------------------------------------------------------------------------
-function getProgrammingGhostForDuration(duration) {
-  const d = String(duration || 60);
-  if (appState.programmingGhostRecords && appState.programmingGhostRecords[d]) {
-    return appState.programmingGhostRecords[d];
-  }
-  return null;
-}
-
 function saveProgrammingGhostForDuration(duration, ghostData) {
   const d = String(duration || 60);
   if (!appState.programmingGhostRecords) {
@@ -194,28 +175,13 @@ function saveProgrammingGhostForDuration(duration, ghostData) {
   saveState();
 }
 
-function saveProgrammingRecord(record) {
-  if (!Array.isArray(appState.programmingHistory)) {
-    appState.programmingHistory = [];
-  }
-  appState.programmingHistory.unshift(record);
-  if (appState.programmingHistory.length > 60) {
-    appState.programmingHistory.pop();
-  }
-  saveState();
-}
-
 // Global accessor
 window.TypeEStorage = {
   get: getState,
   load: loadState,
   save: saveState,
   update: updateState,
-  getGhostForDuration,
   saveGhostForDuration,
   savePracticeRecord,
-  getProgrammingGhostForDuration,
-  saveProgrammingGhostForDuration,
-  saveProgrammingRecord
+  saveProgrammingGhostForDuration
 };
-

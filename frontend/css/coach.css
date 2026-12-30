@@ -10,7 +10,7 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
 .coach-portrait{position:relative;aspect-ratio:1;width:min(88%,41vh);margin:auto}
 .coach-portrait:before{content:'';position:absolute;inset:7% 0 0;background:linear-gradient(#fff6e4,#ffcc85);border-radius:50%}
 .coach-portrait:after{content:'✦';position:absolute;left:-7%;top:20%;color:#fff4ce;font-size:clamp(36px,4vw,78px);text-shadow:5.5em 1.3em #fff4ce}
-.coach-fox{background:url('../assets/fox-results.png') center/300% 100% no-repeat;clip-path:ellipse(49% 53% at 50% 47%);width:100%;height:100%;position:relative}
+.coach-fox{background:url('../assets/fox-results.png') center/300% 100% no-repeat;clip-path:inset(0 round 0 0 50% 50%);width:100%;height:100%;position:relative}
 [data-mood=help] .coach-fox{background-position:right}
 [data-mood=win] .coach-fox{background-position:left}
 .coach-bubble{position:relative;padding:clamp(15px,1.45vw,32px);margin-top:-2vh;border-radius:24px;color:var(--color-black);background:var(--color-surface);box-shadow:0 12px 35px #96390720}
@@ -51,7 +51,7 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
 .training #modal-practice-results .coach-fox{width:136px;height:136px;margin:auto}
 .training #modal-practice-results .race-outcome-banner{color:var(--ink);font:700 21px var(--font-display);border-radius:14px}
 .training #modal-practice-results .result-box{border:0;background:var(--color-surface-alt);border-radius:14px;padding:14px 0}
-@media(min-width:901px) and (max-height:850px){
+@media(min-width:901px) and (max-height:900px){
  .training .practice-container{padding:0 0 16px}
  .training .practice-stage-card{padding:15px 20px;gap:9px}
  .training .app-header{padding:12px 0}
@@ -61,7 +61,7 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
  .training .practice-hud-card{padding:5px 0}
  .coach-portrait{width:min(82%,36vh)}
 }
-@media(max-width:900px){
+@media(max-width:900px), (orientation:portrait) and (max-width:1100px){
  .training .practice-container{grid-template-columns:minmax(0,1fr);gap:15px;padding-top:0}
  .coach{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:10px}
  .coach-portrait{width:min(100%,210px)}
@@ -111,7 +111,7 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
 .training .practice-stage-card .char-current{color:#462310;background:#ffd3a6}
 .training #practice-virtual-keyboard .kb-key.up-next{outline:2px solid #ff9e43;outline-offset:1px}
 .training #practice-virtual-keyboard .kb-key.up-next.key-feedback-incorrect{background:#b53020}
-@media(max-width:900px){
+@media(max-width:900px), (orientation:portrait) and (max-width:1100px){
  .training .practice-stage-card{gap:9px}
  .training .practice-container{gap:10px}
  .training .coach-portrait{max-width:150px}
@@ -134,13 +134,13 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
  .training .coach-cue{font-size:11px}
  .training .key-plan h2{margin-bottom:4px}
 }
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
  #practice-drill-keys:has(small){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #practice-drill-keys:has(small):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
  #practice-drill-keys button{padding:7px 3px}
  #practice-drill-keys small{font-size:clamp(10px,.81vw,15px)}
 }
-@media(max-width:900px){
+@media(max-width:900px), (orientation:portrait) and (max-width:1100px){
  .training .practice-container{padding-bottom:12px}
  .training .key-plan{flex-wrap:wrap}
 }
@@ -148,4 +148,31 @@ body.training{min-height:100svh;background:radial-gradient(ellipse at 14% 70%,#f
  .training #practice-drill-keys button{gap:1px}
  .training #practice-drill-keys small{margin-top:0}
  .training .keyboard-card .kb-top-bar{display:none}
+}
+
+@media(min-width:761px) and (max-width:1199px){
+ .training .kb-key[data-key="backspace"]{font-size:clamp(9px,1vw,12px);padding:0}
+ .training .virtual-kb,.training .kb-row{gap:3px}
+}
+@media(min-width:761px) and (max-height:690px){
+ .training .practice-stage-card{gap:6px;padding:10px 16px}
+ .training .practice-container{padding-bottom:6px}
+ .training .kb-top-bar{margin-bottom:4px}
+ .training .app-header{padding:8px 0}
+}
+@media(orientation:portrait) and (min-width:761px) and (max-width:1100px){
+ .training .coach-portrait{max-width:15vh}
+ .training .practice-stage-card{padding:2vw;gap:1vh}
+ .training .kb-key{height:3.7vh}
+ .training .key-plan{justify-content:center}
+}
+
+@media(min-width:761px){
+ #practice-drill-keys:not(:has(small)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:370px;margin-inline:auto}
+ #practice-drill-keys:not(:has(small)) button{min-width:0;padding:9px 4px}
+ .training .focus-btn{border:0}
+ .training .display-tools button{border-radius:10px}
+}
+@media(min-width:761px) and (max-width:900px){
+ #practice-drill-keys:not(:has(small)){width:60%;margin:0}
 }

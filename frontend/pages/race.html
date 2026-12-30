@@ -25,37 +25,59 @@
  <main id="arena">
    <div id="view">
     <canvas id="world" aria-label="Fox kart on a tropical coastal circuit"></canvas>
-    <canvas id="circuit" width="300" height="300" aria-label="Circuit map. You are orange, your friend is blue."></canvas>
+    <canvas id="circuit" width="300" height="300" aria-label="Circuit map. You are orange, opponents are blue, purple and teal."></canvas>
     <div class="hud">
-      <a href="home.html" aria-label="Home">←</a>
+      <button id="pause" aria-label="Race menu" title="Race menu (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
       <div class="actions">
         <button id="friends" title="Race a friend">Friends</button>
-        <button id="btn-restart" title="Restart (Alt + R)" aria-label="Restart">↻</button>
-        <button id="expand" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
-        <button id="tools" aria-label="Race settings">•••</button>
+
+        <button id="expand" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+        <button id="tools" aria-label="Race settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5m4 0h9M3 16h10m4 0h4M8 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0m5 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg></button>
       </div>
     </div>
-    <div id="gear" hidden>
-      <button id="btn-sound-toggle" aria-label="Sound"></button><button id="theme">Dark</button>
-      <button id="keys">Keyboard</button><button id="btn-quick-drill">Practice</button>
-      <a href="analytics.html">Stats</a>
-      <p>Type a perfect sentence for +50 m. Five correct words in a row earn +15 m. Both stack with nitro.</p>
-      <p>12 clean keys give a shield. At 24, nitro adds 30 m. A shield protects your streak from one mistake.</p>
-      <p>Your dot is orange. Blue marks your friend in a duel. Steering and jumps are automatic.</p>
-    </div>
+    <aside id="gear" hidden aria-label="Race settings">
+      <h2>Race settings</h2>
+      <div class="gear-row"><button id="btn-sound-toggle" aria-label="Sound"></button><button id="theme">Dark</button><button id="keys">Keyboard</button></div>
+      <div class="gear-row"><button id="btn-quick-drill">Practice</button><a href="analytics.html">Stats</a></div>
+      <h3>Scoring</h3>
+      <dl>
+        <div><dt>Perfect sentence</dt><dd>+50 m</dd></div>
+        <div><dt>5 clean words</dt><dd>+15 m</dd></div>
+        <div><dt>12 clean keys</dt><dd>Shield</dd></div>
+        <div><dt>24 clean keys</dt><dd>Nitro +30 m</dd></div>
+      </dl>
+      <p>A shield saves your streak once. Bonuses stack with nitro.</p>
+      <p>You’re orange on the map. Steering and jumps are automatic.</p>
+    </aside>
+    <dialog id="race-menu">
+      <h2>Race paused</h2><p id="pause-note"></p>
+      <button id="resume">Resume</button><button id="btn-restart">Restart</button>
+      <a href="home.html">Leave for home</a>
+    </dialog>
     <output id="count" aria-live="assertive"></output>
     <span id="signal" role="status"></span>
     <div id="race-clock" aria-hidden="true"></div>
     <div id="lobby" hidden>
-      <h2>Race a friend</h2><p aria-live="polite" id="room-note"></p>
-      <input id="invite" aria-label="Invitation link" readonly hidden>
-      <button id="room-action">Create link</button> <a href="race.html">Solo race</a>
+      <h2>Race with friends</h2>
+      <button id="room-driver"></button>
+      <p aria-live="polite" id="room-note"></p>
+      <div id="room-entry">
+        <button id="create-room">Create room</button>
+        <form id="join-room"><input id="room-id" aria-label="Room ID" placeholder="Room ID" maxlength="6" required autocomplete="off"><button>Join</button></form>
+      </div>
+      <div id="waiting" hidden>
+        <small>ROOM ID</small><strong id="room-code"></strong>
+        <input id="invite" aria-label="Invitation link" readonly hidden>
+        <button id="copy-room">Copy invite link</button>
+        <ol id="drivers"></ol>
+        <button id="room-action" disabled>Start race</button>
+      </div>
+      <a href="home.html">Back home</a>
     </div>
    </div>
    <section id="ribbon">
-    <div id="passage-progress-fill"></div>
     <div id="passage-display"></div>
-    <textarea rows="1" id="typing-input" wrap="off" aria-label="Type the passage" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off"></textarea>
+    <textarea rows="1" id="typing-input" autocapitalize="off" wrap="off" aria-label="Type the passage" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off"></textarea>
    </section>
    <div id="keytray" hidden><section class="keyboard-card" aria-label="On-screen keyboard">
           <!-- Rebuilt 15-Unit Proportional Keyboard Grid -->
@@ -90,7 +112,7 @@
        <div><dt><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Word combos</dt><dd id="run-combos"></dd></div>
        <div><dt><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM8 11l3 3 5-5"/></svg>Shield saves</dt><dd id="run-saves"></dd></div>
      </dl>
-     <dl id="friend-report" hidden><div><dt>Friend’s distance</dt><dd id="friend-distance"></dd></div><div><dt>Friend’s WPM</dt><dd id="friend-speed"></dd></div></dl>
+     <dl id="friend-report" hidden></dl>
      </div>
      <section class="score-sheet">
        <div class="finish-title">

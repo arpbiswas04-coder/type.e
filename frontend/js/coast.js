@@ -317,19 +317,27 @@ function createCoast(canvas,track) {
     }
     box(p,'#171920',0,1.378,1.25,2.31,.045,.055);
     const plate=texture(160,64,c=>{
-      c.fillStyle='#fffbeb';c.fillRect(0,0,160,64);c.fillStyle='#222033';c.font='900 45px Arial';c.textAlign='center';c.fillText(number,80,48)
+      c.fillStyle='#fffbeb';c.fillRect(0,0,160,64);c.fillStyle='#222033';c.font='900 45px Arial';c.textAlign='center';c.fillText(number,80,48,150)
     });
-    form(p,plane,new T.MeshBasicMaterial({map:plate}),0,.88,1.37,.73,.29,1);
+    form(p,plane,new T.MeshBasicMaterial({map:plate}),0,.88,1.37,.94,.29,1);
     const driver=group(p,0,1.16,-.13);
     const fur='#e46119';
     const head=foxDriver({driver,group,ball,form,rand,texture,team:number==='FOX'?null:color});
     const tail=group(p,.65,1.05,.48);tail.rotation.z=-.65;
     ball(tail,fur,0,.26,0,.21,.48,.2);ball(tail,'#fff4da',0,.66,0,.15,.22,.15);
     base.traverse(m=>{if(m.isMesh && !m.material.isMeshBasicMaterial){m.castShadow=number!=='PB';m.receiveShadow=true}});
-    return {base,p,contact,wheels,head,tail,velocity:0};
+    return {base,p,contact,wheels,head,tail,velocity:0,setPlate(name){
+      if(number===name)return;
+      number=name;
+      const ctx=plate.image.getContext('2d');
+      ctx.fillStyle='#fffbeb';ctx.fillRect(0,0,160,64);
+      ctx.fillStyle='#222033';ctx.fillText(name,80,48,150);
+      plate.needsUpdate=true;
+    }};
   }
   const player=kart('#ff5014','FOX'), bots=[kart('#00a8e6','01'),kart('#c44fea','02'),kart('#43f7db','PB')];
-  bots[2].base.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.4}});
+  const params=new URLSearchParams(location.search);
+  if(!params.has("friends")&&!params.has("room"))bots[2].base.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.4}});
   const bubble=ball(player.base,new T.ShaderMaterial({
     transparent:true,depthWrite:false,
     vertexShader:'varying float rim;void main(){vec4 p=modelViewMatrix*vec4(position,1.);rim=1.-max(0.,dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
@@ -433,9 +441,11 @@ function createCoast(canvas,track) {
     const lane=track.lane(distance,0),lift=player.lift;
     const point=(x,y,z)=>track.pose(distance-z,x+lane,y+lift);
     camera.aspect=w/h;
-    camera.fov=52+Math.max(0,1-camera.aspect)*32+(boost?7:0);
-    camera.position.copy(point(0,3.43,7.35));
-    camera.lookAt(point(-.55,1.05,-3.1));camera.updateProjectionMatrix();
+    // Pull back in portrait so both outside lanes stay in view.
+    const portrait=T.MathUtils.clamp((1.25-camera.aspect)*2,0,1);
+    camera.fov=52+portrait*14+(boost?7:0);
+    camera.position.copy(point(0,3.43+portrait,7.35+portrait*3.8));
+    camera.lookAt(point(-.55*(1-portrait),1.05,-3.1));camera.updateProjectionMatrix();
     sky.position.copy(camera.position);
     suspend(player,distance,lane,dt);
     sun.target.position.copy(point(0,0,-6));
@@ -460,8 +470,10 @@ function createCoast(canvas,track) {
     });
     bubble.visible=shield;
     jets.forEach(j=>{j.visible=boost;j.scale.z=.6+.22*sin(now*.04)});
+    player.setPlate(TypeERace.name);
     bots.forEach((b,i)=>{
       const r=rivals[i];
+      if(r?.online)b.setPlate(r.name);
       b.base.visible=!!r;
       if(!r)return;
       b.distance+=T.MathUtils.clamp((r.meters-b.distance)*ease,-72*dt,72*dt);
@@ -512,6 +524,11 @@ function scenicFallback(canvas){
       if(r.player&&fox.naturalWidth)ctx.drawImage(fox,-.28,-1,.56,.56);
       box(r.player?'#fa6227':r.ghost?'#91ffff':r.lane<0?'#795af6':'#ffcb31',-.42,-.5,.84,.36);
       for(const x of [-.36,.18])box('#ffedc8',x,-.41,.18,.08);
+      if(r.player||r.online){
+        box('#fff',-.2,-.36,.4,.16);
+        ctx.fillStyle='#222';ctx.font='bold 12px Arial';ctx.textAlign='center';
+        ctx.scale(.01,.01);ctx.fillText(r.player?TypeERace.name:r.name,0,-24,38);
+      }
       ctx.restore();
     }
   }};

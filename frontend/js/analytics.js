@@ -3,6 +3,11 @@
 // Personal records, Chart.js progression curve & CSV history export
 // ==========================================================================
 
+function raceOutcome(item) {
+  const result = item.wonRace ? 'Win' : item.isPersonalBest ? 'Personal best' : 'PB pace';
+  return '<span class="outcome'+(item.wonRace?' won':'')+'">'+result+'</span>';
+}
+
 class AnalyticsEngine {
   constructor() {
     this.chartInstance = null;
@@ -60,10 +65,9 @@ class AnalyticsEngine {
     if (window.Chart) {
       if (this.chartInstance) this.chartInstance.destroy();
 
-      const isDark = state.theme === "dark-arcade";
-      const primaryCol = isDark ? "#00FF88" : "#ed6326";
-      const textCol = isDark ? "#FFFFFF" : "#171717";
-      const gridCol = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+      const primaryCol = "#ed6326";
+      const textCol = "#70574b";
+      const gridCol = "rgba(85,44,18,0.08)";
 
       this.chartInstance = new window.Chart(canvas, {
         type: "line",
@@ -72,12 +76,13 @@ class AnalyticsEngine {
           datasets: [{
             label: "Speed (WPM)",
             data: dataWPM.length > 0 ? dataWPM : [0],
-            borderColor: textCol,
+            borderColor: primaryCol,
             borderWidth: 3,
-            backgroundColor: primaryCol,
-            pointBackgroundColor: textCol,
+            backgroundColor: primaryCol + "1a",
+            pointBackgroundColor: "#fff",
             pointBorderColor: primaryCol,
-            pointRadius: 5,
+            pointRadius: history.length > 20 ? 2 : 4,
+            pointHoverRadius: 6,
             fill: true,
             tension: 0.2
           }]
@@ -94,11 +99,11 @@ class AnalyticsEngine {
             y: {
               beginAtZero: true,
               grid: { color: gridCol },
-              ticks: { font: { family: "JetBrains Mono", weight: "bold" }, color: textCol }
+              ticks: { font: { family: "Space Grotesk", weight: "500" }, color: textCol }
             },
             x: {
               grid: { color: gridCol },
-              ticks: { font: { family: "JetBrains Mono", weight: "bold" }, color: textCol }
+              ticks: { font: { family: "Space Grotesk", weight: "500" }, color: textCol }
             }
           }
         }
@@ -169,7 +174,7 @@ class AnalyticsEngine {
         <td>${item.duration}s</td>
         <td><span class="badge ${item.difficulty === 'hard' ? 'badge-red' : item.difficulty === 'medium' ? 'badge-yellow' : 'badge-blue'}">${item.difficulty}</span></td>
         <td>${item.correctChars} / ${item.incorrectChars}</td>
-        <td>${item.wonRace ? '🏆 WIN' : '🏁 PB PACE'}</td>
+        <td>${raceOutcome(item)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -273,10 +278,9 @@ class AnalyticsEngine {
     if (window.Chart) {
       if (this.programmingChartInstance) this.programmingChartInstance.destroy();
 
-      const isDark = state.theme === "dark-arcade";
-      const primaryCol = isDark ? "#00E5FF" : "#d87528";
-      const textCol = isDark ? "#FFFFFF" : "#171717";
-      const gridCol = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+      const primaryCol = "#d87528";
+      const textCol = "#70574b";
+      const gridCol = "rgba(85,44,18,0.08)";
 
       this.programmingChartInstance = new window.Chart(canvas, {
         type: "line",
@@ -285,12 +289,13 @@ class AnalyticsEngine {
           datasets: [{
             label: "Programming Speed (WPM)",
             data: dataWPM.length > 0 ? dataWPM : [0],
-            borderColor: textCol,
+            borderColor: primaryCol,
             borderWidth: 3,
-            backgroundColor: primaryCol,
-            pointBackgroundColor: textCol,
+            backgroundColor: primaryCol + "1a",
+            pointBackgroundColor: "#fff",
             pointBorderColor: primaryCol,
-            pointRadius: 5,
+            pointRadius: history.length > 20 ? 2 : 4,
+            pointHoverRadius: 6,
             fill: true,
             tension: 0.2
           }]
@@ -307,11 +312,11 @@ class AnalyticsEngine {
             y: {
               beginAtZero: true,
               grid: { color: gridCol },
-              ticks: { font: { family: "JetBrains Mono", weight: "bold" }, color: textCol }
+              ticks: { font: { family: "Space Grotesk", weight: "500" }, color: textCol }
             },
             x: {
               grid: { color: gridCol },
-              ticks: { font: { family: "JetBrains Mono", weight: "bold" }, color: textCol }
+              ticks: { font: { family: "Space Grotesk", weight: "500" }, color: textCol }
             }
           }
         }
@@ -408,7 +413,7 @@ class AnalyticsEngine {
         <td>${item.accuracy}%</td>
         <td>${item.duration}s</td>
         <td>${item.correctChars} / ${item.incorrectChars}</td>
-        <td>${item.wonRace ? '🏆 WIN' : (item.isPersonalBest ? '⭐ PB' : '🏁 PB PACE')}</td>
+        <td>${raceOutcome(item)}</td>
       `;
       tbody.appendChild(tr);
     });
