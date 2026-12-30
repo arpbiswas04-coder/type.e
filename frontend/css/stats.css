@@ -5,7 +5,13 @@ body.stats{min-height:100svh;background:linear-gradient(125deg,#ff7d30,#ffba66) 
 .stats .analytics-container{width:91%;max-width:none;display:grid;grid-template-columns:30% minmax(0,1fr);gap:18px 4%;padding:2vh 0 5vh;align-items:start}
 .stats main>section{grid-column:2;min-width:0;background:var(--color-surface);padding:clamp(16px,1.6vw,36px);border-radius:25px;box-shadow:0 14px 34px #80350214}
 .stats main>section[hidden]{display:none}
-.stats .coach{grid-column:1;grid-row:1/4}
+.stats .coach-track{grid-column:1;grid-row:1/4;min-width:0}
+/* Keep the coach inside the three summary rows, above the full-width history. */
+@media (min-width:901px) and (orientation:landscape), (min-width:1101px){
+ body.stats{overflow-x:clip}
+ .stats main:not(.first-run)>.coach-track{align-self:stretch}
+ .stats .coach-track>.coach{position:sticky;top:2vh}
+}
 .stats .coach-portrait{width:min(92%,40vh)}
 .stats #verdict{font:800 clamp(23px,2vw,46px)/1.1 var(--font-display);letter-spacing:-.04em;text-transform:none}
 .stats .coach-bubble p{min-height:0}
@@ -23,7 +29,7 @@ body.stats{min-height:100svh;background:linear-gradient(125deg,#ff7d30,#ffba66) 
 .stats #focus-keys a{background:var(--color-muted-bg);padding:8px;border-radius:12px;font-size:13px;text-decoration:none}
 .stats kbd{display:inline-block;background:var(--color-surface);padding:4px 8px;border-radius:7px;margin-right:7px;color:var(--color-black)}
 .stats main.first-run{align-items:center;min-height:85svh;grid-template-rows:1fr}
-.stats .first-run .coach{grid-row:1}
+.stats .first-run .coach-track{grid-row:1}
 .stats .chart-wrapper{height:clamp(210px,30vh,420px)}
 .stats .panel-header{flex-wrap:wrap;gap:8px}
 .stats .table-responsive{overflow:auto}
@@ -73,7 +79,7 @@ body.stats{min-height:100svh;background:linear-gradient(125deg,#ff7d30,#ffba66) 
 @media(max-width:1200px){.stats .archives-table{min-width:630px}.stats #programming-section .archives-table{min-width:740px}}
 
 .stats main>.archives-table-card,.stats main>#programming-section{grid-column:1/-1}
-.stats main:has(>.chart-box[hidden]) .coach{grid-row:1}
+.stats main:has(>.chart-box[hidden]) .coach-track{grid-row:1}
 .stats main:has(>.chart-box[hidden]) #insights{align-self:center}
 .stats #programming-section{margin:0;border:0;gap:16px}
 .stats #programming-section :is(.archives-table-card,.chart-box,.neo-card){box-shadow:none;margin-top:0!important;padding:16px 0 0;border:0;border-top:1px solid var(--line);border-radius:0}
