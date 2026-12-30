@@ -1,6 +1,8 @@
 # type.e
 
-**A typing race around Fox Bay.** Type the passage at the bottom of the screen to drive. Clean words build combos, perfect sentences earn distance, and a streak can save you from a mistake. Race your previous run or invite up to three friends, then turn the keys you missed into a practice session.
+**Ready, set, type!** Race your friends or outrun your ghost.
+
+[Play type.e](https://type-e-krsc.onrender.com/) with up to three friends or chase your last solo run around Fox Bay. Type the passage to drive, string together five clean words for a combo, and earn 50 extra metres for a perfect sentence. After the race, turn the keys you missed into a practice drill.
 
 ![Four fox drivers racing along the beach, with the track map and typing ribbon visible](docs/screenshots/race.jpg)
 
