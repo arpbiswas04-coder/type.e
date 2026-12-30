@@ -43,6 +43,17 @@ const server = http.createServer((req, res) => {
   catch { res.writeHead(400); res.end(); return; }
   if(pathname.includes('\0')) { res.writeHead(400); res.end(); return; }
 
+  // Liveness probes bypass static files and multiplayer state.
+  if (pathname === "/health" || pathname === "/health/") {
+    res.setHeader("Cache-Control", "no-store");
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { Allow: "GET, HEAD" });
+      return res.end();
+    }
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    return res.end('{"status":"ok"}');
+  }
+
   // Normalize root and shorthand routes
   if (pathname === "/" || pathname === "/home") {
     pathname = "/pages/home.html";
