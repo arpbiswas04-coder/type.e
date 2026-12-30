@@ -61,7 +61,7 @@ class AnalyticsEngine {
       if (this.chartInstance) this.chartInstance.destroy();
 
       const isDark = state.theme === "dark-arcade";
-      const primaryCol = isDark ? "#00FF88" : "#FFE66D";
+      const primaryCol = isDark ? "#00FF88" : "#ed6326";
       const textCol = isDark ? "#FFFFFF" : "#171717";
       const gridCol = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
 
@@ -215,6 +215,9 @@ class AnalyticsEngine {
       state.testHistory = [];
       state.keyStatistics = {};
       state.previousSessionRace = null;
+      state.ghostRecords = {};
+      state.bestRaceTimelines = {};
+      state.bestGhostRace = null;
       state.personalBests = {
         highestWPM: 0,
         bestAccuracy: 0,
@@ -271,7 +274,7 @@ class AnalyticsEngine {
       if (this.programmingChartInstance) this.programmingChartInstance.destroy();
 
       const isDark = state.theme === "dark-arcade";
-      const primaryCol = isDark ? "#00E5FF" : "#38EF7D";
+      const primaryCol = isDark ? "#00E5FF" : "#d87528";
       const textCol = isDark ? "#FFFFFF" : "#171717";
       const gridCol = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
 

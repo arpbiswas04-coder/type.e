@@ -1,0 +1,269 @@
+/* Shared arcade shell */
+:root {
+  --color-primary:#ffdf28;
+  --color-bg:#faf7ed;
+  --color-muted:#57565e;
+  --color-correct:#087646;
+  --color-incorrect:#c42e38;
+  --border-thick:2px solid var(--color-black);
+  --border-heavy:2px solid var(--color-black);
+  --shadow-lg:3px 3px 0 var(--color-black);
+  --shadow-xl:4px 4px 0 var(--color-black);
+}
+[hidden] {display:none!important}
+body {background-image:radial-gradient(#29231a18 1px,transparent 1px);background-size:18px 18px}
+main, main * {min-width:0}
+.app-header {padding:10px 4%;box-shadow:none;gap:10px;display:grid;grid-template-columns:1fr auto 1fr}
+.header-tools {justify-self:end;display:flex;gap:8px}
+.header-left {display:flex;align-items:center}
+.app-header .nav-link {padding:10px 18px;font-size:14px;text-transform:capitalize}
+.app-header .brand-tagline,.header-divider {display:none}
+button,a,summary {touch-action:manipulation}
+button,summary {cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible {outline:3px solid #146cd4;outline-offset:3px}
+.panel-header {gap:8px;flex-wrap:wrap}
+.modal-window {max-width:min(600px,94vw);max-height:92dvh;overflow:auto}
+.modal-footer,.stage-tools,.kb-top-bar,.kb-legend {flex-wrap:wrap}
+.flag {display:inline-block;width:64px;height:24px;transform:skew(-12deg);background:repeating-conic-gradient(#171717 0 25%,white 0 50%) 0 0/16px 16px}
+
+/* Launch screen */
+.launch {width:min(1080px,92%);margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:36px 0}
+.ticker {font:700 13px var(--font-mono);letter-spacing:1px;background:#57d8fa;border:2px solid;padding:6px 12px;display:inline-block;transform:rotate(-3deg)}
+.intro h1,#insights h1 {font:900 clamp(52px,7.1vw,100px)/.96 var(--font-display);letter-spacing:-.035em;word-spacing:.04em;margin:28px 0;text-transform:uppercase}
+mark {background:var(--color-primary);color:#171717;padding:0 .08em;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px #171717}
+.intro p,#insights p {max-width:42ch;font-size:18px;color:var(--color-muted);margin:18px 0}
+#recent,#insights a {font-weight:700;color:inherit;text-underline-offset:4px}
+.setup,#insights {background:var(--color-surface);border:3px solid;box-shadow:7px 7px #171717;padding:clamp(20px,3vw,36px)}
+.setup {display:grid;gap:19px}
+.setup h2 {display:flex;align-items:center;justify-content:space-between;font:800 26px var(--font-display);letter-spacing:-.04em}
+.setup fieldset {border:none}
+.setup legend,.prog-config-label,#custom-text-wrapper,summary {font-weight:700;font-size:15px}
+.segments,.prog-diff-pills {display:grid;grid-template-columns:repeat(3,1fr);margin-top:7px;gap:7px}
+.setup button,.setup select,.setup textarea,.start {border:2px solid #171717;background:white;font:700 15px var(--font-main);padding:10px 3px;color:#171717;text-transform:capitalize}
+.setup button:hover,.setup button.active {box-shadow:2px 2px #171717;background:#fff4b8}
+.setup button.active {background:var(--color-primary)}
+.setup .opt-layout {text-transform:uppercase}
+.setup .start,.start {display:flex;justify-content:space-between;align-items:center;background:var(--color-primary);box-shadow:4px 4px #171717;padding:13px 18px;font:800 21px var(--font-display);text-transform:uppercase;text-decoration:none}
+.setup .start:hover,.start:hover {transform:translate(-1px,-1px);background:#ffca19}
+.setup textarea,.setup select {display:block;width:100%;padding:9px;text-transform:none;margin-top:6px}
+.setup textarea {min-height:96px;resize:vertical;font-weight:500}
+.prog-config-group + .prog-config-group {margin-top:12px}
+.prog-diff-pill {font-size:13px!important}
+
+/* Compact circuit with adjacent timing */
+.race-container,.practice-container,.analytics-container {width:min(1120px,95%);margin:0 auto;padding:18px 0 40px;gap:16px}
+.race-container {display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:stretch}
+.race-split-grid,.typing-stage {display:contents}
+.telemetry-sidebar {position:static;grid-column:2;grid-row:1}
+.telemetry-sidebar .neo-card {height:100%;padding:14px}
+.telemetry-sidebar .panel-header,.hero-metric>div:last-child {display:none}
+.race-container > .race-split-grid .typing-stage > * {grid-column:1/-1}
+.circuit-arena-card {padding:12px}
+.circuit-header-bar {margin-bottom:8px;gap:6px;flex-wrap:wrap}
+#racing-circuit-svg {height:auto;aspect-ratio:1360/380}
+.svg-circuit-wrapper {border-width:1px}
+.car-telemetry-pill {padding:3px 8px;border:none;box-shadow:none;font-size:13px}
+.circuit-telemetry-row {margin-top:7px}
+.metric-card,.practice-hud-card,.pb-card {box-shadow:none;border:1px solid #aba99e;padding:9px}
+.metric-card.hero-metric {padding:8px}
+.metric-card.hero-metric .metric-num {font-size:34px}
+.passage-card,.practice-stage-card,.practice-banner-card,.practice-config-card {padding:16px;gap:10px}
+.passage-display,.practice-passage-display {
+  font-size:clamp(18px,1.65vw,22px);line-height:1.65;letter-spacing:0;
+  min-height:0;max-height:calc(5.95em + 2px);padding:.5em .75em;border:1px solid #aaa79b;
+  overflow-wrap:anywhere;scroll-behavior:auto;scrollbar-width:thin
+}
+:is(.passage-card,.practice-stage-card):focus-within :is(.passage-display,.practice-passage-display) {border-color:var(--color-black);box-shadow:inset 4px 0 var(--color-primary)}
+.char.char-current {animation:none;outline:none;box-shadow:inset 2px 0 #171717;background:#ffe352}
+.char.char-correct {background:transparent;color:var(--color-correct);font-weight:inherit}
+.char.char-incorrect {font-weight:inherit}
+.weak-keys-strip {padding:9px 14px;box-shadow:none}
+.display-tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.display-tools small {margin-left:auto;color:var(--color-muted)}
+.keyboard-card {overflow:auto}
+.virtual-kb {min-width:0}
+.focused :is(.circuit-arena-card,.weak-keys-strip,.practice-config-card,.practice-banner-card) {display:none}
+.focused .race-container {display:flex;flex-direction:column}
+.focused main {margin:auto}
+.focused .telemetry-sidebar .neo-card>div:last-child {display:none}
+.focused .sidebar-metrics-grid {display:flex}
+.focused .metric-card {flex:1}
+
+/* Training and records */
+.practice-container {display:grid;grid-template-columns:2fr 1fr;align-items:stretch}
+.practice-config-card {grid-area:1/1}
+.practice-stage-card {grid-column:1/-1}
+.practice-container .panel-header {padding-bottom:7px;margin:0}
+.practice-banner-card .badge,.practice-config-card .focus-btn-icon,.analysis-tip-pill {display:none}
+.weak-key-targets-box {padding:0;border:0;background:none;box-shadow:none}
+.focus-selector-grid,.practice-hud-grid {grid-template-columns:repeat(4,1fr);gap:8px}
+.focus-btn {padding:10px 5px;box-shadow:none}
+.focus-btn-title {font-size:14px}
+.focus-btn-desc {font-size:12px}
+#insights h1 {font-size:clamp(32px,5vw,56px);margin:16px 0}
+#insights p {max-width:none}
+#insights .start {width:fit-content;color:#171717}
+.analytics-container:has(#insights:only-child),#insights:has(.flag) {margin-top:6vh}
+.summary-grid,.pb-showcase-grid {display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.summary-grid {margin-bottom:16px}
+.summary-grid strong {display:block;font:800 30px var(--font-mono)}
+.table-responsive {overflow-x:auto}
+.archives-table {min-width:720px}
+@media(max-width:960px) {
+  .app-header {padding:9px 2%;display:flex}
+  .app-header .nav-link {padding:9px 12px}
+  .race-container {grid-template-columns:1fr}
+  .telemetry-sidebar {grid-column:1;grid-row:2}
+  .telemetry-sidebar .neo-card {padding:8px;display:flex;align-items:center;gap:12px}
+  .telemetry-sidebar .neo-card>div:last-child {display:none}
+  .sidebar-metrics-grid {display:flex;flex:1;gap:6px}
+  .metric-card,.metric-card.hero-metric {flex:1;padding:4px}
+  .metric-card.hero-metric .metric-num {font-size:22px}
+  .practice-container {grid-template-columns:1fr}
+  .practice-banner-card {grid-row:3}
+  .practice-stage-card {grid-row:2}
+  .circuit-arena-card {padding:8px}
+  .launch {gap:4%;grid-template-columns: .85fr 1.15fr}
+}
+@media(max-width:760px) {
+  .app-header {position:static;gap:8px;padding:9px 4%}
+  .header-nav {order:3;width:100%;display:flex}
+  .app-header .nav-link {flex:1;justify-content:center;text-align:center;padding:8px 2px}
+  .app-header .btn-sm,.btn-header-back {padding:6px;font-size:11px}
+  .header-left,.header-tools {gap:6px}
+  .brand-text {font-size:20px}
+  .launch {display:block;padding:22px 0;margin:0 auto;width:91%}
+  .ticker,.intro p,.intro br {display:none}
+  .intro h1 {font-size:clamp(26px,7vw,44px);margin:0 0 12px;line-height:1.1}
+  .intro h1 br {display:block}
+  .intro h1 br:last-of-type {display:none}
+  mark {margin-left:.2em}
+  #recent {font-size:14px}
+  .setup {margin-top:18px;gap:14px;padding:16px;box-shadow:4px 4px}
+  .setup h2 {font-size:22px}
+  .setup button:not(.start) {font-size:13px}
+  .setup .prog-diff-pill {font-size:11px!important}
+  .race-container,.practice-container,.analytics-container {gap:12px;width:93%;padding-top:12px}
+  .pb-showcase-grid,.summary-grid,.focus-selector-grid {grid-template-columns:repeat(2,1fr)}
+  .focus-btn-desc,.display-tools small,.circuit-title-group,.status-pill,.practice-stage-card .badge {display:none}
+  .delta-badge {font-size:11px;width:100%;text-align:center}
+  .circuit-telemetry-row {gap:4px}
+  .car-telemetry-pill {flex-wrap:wrap;padding:0;font-size:11px;gap:3px}
+  .car-telemetry-pill strong {font-size:11px!important}
+  .passage-card,.practice-stage-card,.practice-config-card,.practice-banner-card,.keyboard-card,.chart-box,.archives-table-card {padding:10px}
+  .practice-hud-grid {grid-template-columns:1fr 1fr}
+  .panel-header h2 {font-size:16px!important}
+  .practice-config-card .panel-header,.practice-stage-card .panel-header {gap:6px}
+  .practice-config-card .focus-btn {padding:8px 2px}
+  .focus-btn-title {font-size:12px}
+  .weak-keys-strip,.weak-keys-left,.panel-header>div {flex-wrap:wrap}
+  .analytics-container .panel-header .badge {display:none}
+  .modal-footer>* {flex:auto}
+  .results-grid {grid-template-columns:1fr}
+}
+@media(max-width:380px) {
+  .btn-header-back {display:none}
+  .setup {padding:12px}
+  .setup button:not(.start) {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+
+
+
+
+
+.practice-stage-card .passage-footer-row {display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.practice-stage-card .passage-progress-track {flex:1;height:9px;border:1px solid;background:var(--color-surface-alt)}
+.practice-stage-card .passage-progress-bar {height:100%;width:0;background:var(--color-primary)}
+.focus-btn-desc {text-transform:none}
+.focus-btn {align-items:center;text-align:center}
+
+
+
+
+
+
+
+@media(max-width:960px) {
+  .practice-banner-card {grid-row:2}
+  .practice-stage-card {grid-row:3}
+  .practice-banner-card:has(.target-chips-container > span:only-child):not(:has(.practice-chip)) {grid-row:4}
+  .practice-banner-card>p {display:none}
+}
+@media(max-width:760px) {
+  .practice-stage-card .passage-footer-row {font-size:11px}
+  .keyboard-card .kb-top-bar {gap:10px}
+  .keyboard-card .kb-legend {gap:6px}
+  .app-header .btn-sm,.btn-header-back,.focus-btn {min-height:36px}
+}
+
+
+
+.summary-grid {grid-template-columns:repeat(6,1fr)}
+@media(max-width:900px) {
+  .summary-grid {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px) {
+  .virtual-kb {min-width:0;width:100%;padding:3px;gap:4px}
+  .kb-row {min-width:0;gap:2px}
+  .kb-key {min-width:0!important;padding:0;border:1px solid #171717;box-shadow:0 1px #171717;height:34px;font-size:clamp(9px,2.7vw,13px)}
+  .kb-key[data-key="backspace"]>span {font-size:0}
+  .kb-key[data-key="backspace"]>span:after {content:"⌫";font-size:14px}
+  .kb-key:is([data-key="tab"],[data-key="caps"],[data-key="ctrl"],[data-key="enter"],[data-key="shift"],[data-key="alt"]) {font-size:clamp(7px,1.85vw,11px)}
+  .modal-body,.modal-footer,.modal-header {padding:10px;gap:9px}
+  .results-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .result-box {padding:8px 2px}
+  .result-box-num {font-size:clamp(14px,4vw,21px)}
+  .result-box .metric-label {font-size:10px}
+  .race-outcome-banner {font-size:14px;padding:8px}
+  #prog-modal-meta {flex-wrap:wrap;gap:5px}
+}
+@media(max-width:540px) {
+  .summary-grid {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .app-header {position:static}
+  .race-container {grid-template-columns:minmax(0,1fr) minmax(210px,36%)}
+  .telemetry-sidebar {grid-column:2;grid-row:1}
+  .telemetry-sidebar .neo-card {display:grid;align-content:center}
+  .telemetry-sidebar .neo-card>div:last-child,.circuit-header-bar {display:none}
+  .sidebar-metrics-grid {display:flex}
+  .sidebar-metrics-grid .metric-card {flex:1;padding:4px 0}
+  .sidebar-metrics-grid .metric-num {font-size:18px!important}
+  .metric-card .metric-label {font-size:9px}
+}
+.finger-hint {font:700 13px var(--font-mono);color:var(--color-muted)}
+.finger-hint:empty {display:none}
+.focused .finger-hint {display:none}
+
+
+
+
+
+@media(max-width:380px) {
+  .setup .flag {width:32px;height:16px}
+  .setup h2 {font-size:19px}
+}
+@media(max-height:700px) and (max-width:760px) {
+  .launch {padding:12px 0}
+  .setup {margin-top:10px;gap:10px}
+  .setup .start {padding:9px 12px}
+  .intro h1 {margin-bottom:5px}
+}
+/* Practice uses its own stylesheet, so define shared result surfaces here. */
+#modal-practice-results .race-outcome-banner {background:var(--color-primary);color:#171717;padding:8px;text-align:center;font-weight:800}
+#modal-practice-results .results-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#modal-practice-results .result-box {text-align:center;border:1px solid currentColor;padding:10px 2px}
+#modal-practice-results .highlight {background:var(--color-primary);color:#171717}
+#modal-practice-results .result-box-num {font:800 clamp(14px,4vw,21px) var(--font-mono)}
+#modal-practice-results .metric-label {font-size:11px;font-weight:700}
+
+
+
+
+@media(max-width:380px) {
+  #modal-practice-results .result-box-num {font-size:12px}
+}

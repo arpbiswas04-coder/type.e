@@ -8,7 +8,8 @@ const fs = require("fs");
 const path = require("path");
 const url = require("url");
 
-const PORT = process.env.PORT || 3000;
+const raceRoom = require("./rooms");
+const PORT = Number(process.env.PORT) || 3000;
 const FRONTEND_DIR = path.join(__dirname, "..", "frontend");
 
 const MIME_TYPES = {
@@ -24,18 +25,23 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
   ".wav": "audio/wav",
   ".mp3": "audio/mpeg",
+  ".webm": "video/webm",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".ttf": "font/ttf"
 };
 
 const server = http.createServer((req, res) => {
+  if (req.url === "/api/race") return raceRoom(req,res);
   // CORS & Security headers
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Access-Control-Allow-Origin", "*");
 
   const parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-  let pathname = decodeURIComponent(parsedUrl.pathname);
+  let pathname;
+  try { pathname = decodeURIComponent(parsedUrl.pathname); }
+  catch { res.writeHead(400); res.end(); return; }
+  if(pathname.includes('\0')) { res.writeHead(400); res.end(); return; }
 
   // Normalize root and shorthand routes
   if (pathname === "/" || pathname === "/home") {
@@ -51,6 +57,10 @@ const server = http.createServer((req, res) => {
   // Prevent path traversal
   const safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, "");
   let filePath = path.join(FRONTEND_DIR, safePath);
+  // Only these two Poly Haven Rock Face 03 maps are public from the local environment.
+  if (pathname === '/coast/diff.jpg' || pathname === '/coast/nor_gl.jpg') {
+    filePath = path.join(__dirname, '..', '..', 'venv', 'coast', path.basename(pathname));
+  }
 
   // Check if target is a directory without index
   fs.stat(filePath, (err, stats) => {
@@ -60,17 +70,7 @@ const server = http.createServer((req, res) => {
 
     fs.readFile(filePath, (readErr, content) => {
       if (readErr) {
-        // Fallback 1: check project root directory
-        const rootPath = path.join(__dirname, "..", safePath);
-        fs.readFile(rootPath, (rootErr, rootContent) => {
-          if (!rootErr) {
-            const ext = path.extname(rootPath).toLowerCase();
-            res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
-            res.end(rootContent);
-            return;
-          }
-
-          // Fallback 2: check inside pages/
+        // Resolve short page names inside the frontend only.
           const alternatePath = path.join(FRONTEND_DIR, "pages", path.basename(filePath));
           fs.readFile(alternatePath, (altErr, altContent) => {
             if (altErr) {
@@ -82,7 +82,6 @@ const server = http.createServer((req, res) => {
               res.end(altContent);
             }
           });
-        });
         return;
       }
 

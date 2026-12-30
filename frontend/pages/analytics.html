@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>if (localStorage.getItem("typee-theme") === "dark") document.documentElement.classList.add("night");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type.e — Analytics &amp; Personal Bests</title>
   <meta name="description" content="Type.e Analytics: Speed progression curve, accuracy telemetry, personal records, and downloadable CSV history.">
@@ -17,30 +18,34 @@
 
   <!-- Chart.js CDN (with native Canvas fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <link rel="stylesheet" href="../css/arcade.css">
+  <link rel="stylesheet" href="../css/studio.css">
+  <link rel="icon" href="../assets/fox-face.jpg">
+<link rel="stylesheet" href="../css/coach.css">
+<link rel="stylesheet" href="../css/stats.css">
 </head>
-<body>
+<body class="stats">
 
   <!-- ======================================================================
        HEADER
        ====================================================================== -->
   <header class="app-header">
     <div class="header-left">
-      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> BACK</button>
+      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> Back</button>
       <a href="home.html" class="brand-logo" aria-label="Type.e Home">
-        <span class="brand-text">TYPE.<span class="brand-box">E</span></span>
+        <span class="brand-text"><img src="../assets/fox-face.jpg" alt="">type<span>.e</span></span>
       </a>
       <div class="header-divider"></div>
-      <span class="brand-tagline">ANALYTICS &amp; SPRINT RECORDS</span>
+      <span class="brand-tagline">Type smarter.</span>
     </div>
 
-    <nav class="header-nav" aria-label="Dashboard navigation">
-      <a href="home.html" class="nav-link">HOME</a>
-      <a href="race.html" class="nav-link">RACE TRACK</a>
-      <a href="practice.html" class="nav-link">PRACTICE</a>
-      <a href="analytics.html" class="nav-link active">ANALYTICS</a>
-    </nav>
+    <!-- Navigation Links -->
+    <nav class="header-nav" aria-label="Primary"><a href="home.html" class="nav-link">Home</a>
+<a href="practice.html" class="nav-link">Practice</a>
+<a href="analytics.html" class="nav-link active" aria-current="page">Stats</a></nav>
 
-    <div class="header-tools">
+
+    <div class="header-tools"><button class="btn-sm" id="theme" aria-label="Dark theme" aria-pressed="false">Dark</button>
       <button type="button" id="btn-sound-toggle" class="btn-sm" aria-label="Toggle Sound Effects">
         🔇 SOUND: OFF
       </button>
@@ -51,33 +56,43 @@
        MAIN CONTENT: Personal Bests, Progress Chart, Sprint Archives
        ====================================================================== -->
   <main class="analytics-container">
+    <aside class="coach" aria-label="Fox coach">
+      <div class="coach-portrait"><div class="coach-fox"></div></div>
+      <div class="coach-bubble">
+        <h2 id="verdict"></h2>
+        <p id="comparison"></p>
+        <p id="tip"></p>
+        <a id="drill"></a>
+      </div>
+    </aside>
+    <section id="insights" aria-label="Progress summary"></section>
 
     <!-- 1. PERSONAL RECORDS SHOWCASE -->
     <section aria-label="Personal Records">
       <div class="panel-header" style="margin-bottom:0.75rem;">
-        <h2 style="font-size:1.15rem;">🏆 PERSONAL RECORDS</h2>
-        <span class="badge badge-yellow">PERSISTENT IN LOCALSTORAGE</span>
+        <h2 style="font-size:1.15rem;">Text records</h2>
+        <span class="badge badge-yellow">Saved in this browser</span>
       </div>
 
       <div class="pb-showcase-grid">
         <div class="pb-card highlight">
-          <div class="pb-card-title">HIGHEST WPM</div>
+          <div class="pb-card-title">Highest WPM</div>
           <div id="pb-highest-wpm" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST ACCURACY</div>
+          <div class="pb-card-title">Best accuracy</div>
           <div id="pb-best-acc" class="pb-card-val">0%</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 30s SPRINT</div>
+          <div class="pb-card-title">Best 30s sprint</div>
           <div id="pb-30s" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 60s RUN</div>
+          <div class="pb-card-title">Best 60s run</div>
           <div id="pb-60s" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 120s ENDURANCE</div>
+          <div class="pb-card-title">Best 120s endurance</div>
           <div id="pb-120s" class="pb-card-val">0</div>
         </div>
       </div>
@@ -86,8 +101,8 @@
     <!-- 2. SPEED PROGRESSION CURVE -->
     <section class="chart-box" aria-label="Speed Progression Curve">
       <div class="panel-header">
-        <h2 style="font-size:1.05rem;">📈 WPM PROGRESSION CURVE</h2>
-        <span class="badge badge-dark">HISTORICAL SPRINT TELEMETRY</span>
+        <h2 style="font-size:1.05rem;">Speed over time</h2>
+        <span class="badge badge-dark">Words per minute</span>
       </div>
       <div class="chart-wrapper">
         <canvas id="performance-chart"></canvas>
@@ -97,10 +112,10 @@
     <!-- 3. SPRINT ARCHIVES TABLE -->
     <section class="archives-table-card" aria-label="Sprint Archives">
       <div class="panel-header">
-        <h2 style="font-size:1.05rem;">📜 SPRINT ARCHIVES (NORMAL TYPING)</h2>
+        <h2 style="font-size:1.05rem;">Text races</h2>
         <div style="display:flex; gap:0.5rem;">
-          <button type="button" id="btn-export-csv" class="btn-sm btn-secondary">💾 Export CSV</button>
-          <button type="button" id="btn-clear-history" class="btn-sm btn-accent">🗑️ Clear Data</button>
+          <button type="button" id="btn-export-csv" class="btn-sm btn-secondary">Export CSV</button>
+          <button type="button" id="btn-clear-history" class="btn-sm btn-accent">Clear Data</button>
         </div>
       </div>
 
@@ -130,32 +145,32 @@
     <section id="programming-section" class="programming-analytics-section" aria-label="Programming Performance">
       <div class="panel-header" style="margin-bottom:0.75rem;">
         <div style="display:flex; align-items:center; gap:0.5rem;">
-          <h2 style="font-size:1.25rem;">💻 PROGRAMMING PERFORMANCE</h2>
+          <h2 style="font-size:1.25rem;">Programming performance</h2>
           <span class="badge badge-yellow">CODE &amp; SYNTAX METRICS</span>
         </div>
-        <span class="badge badge-dark">COMPLETELY SEPARATE FROM NORMAL TYPING</span>
+        <span class="badge badge-dark">Code races only</span>
       </div>
 
       <!-- Programming Personal Records Showcase -->
       <div class="pb-showcase-grid">
         <div class="pb-card highlight">
-          <div class="pb-card-title">TOP CODE WPM</div>
+          <div class="pb-card-title">Top code WPM</div>
           <div id="prog-pb-highest-wpm" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST CODE ACCURACY</div>
+          <div class="pb-card-title">Best code accuracy</div>
           <div id="prog-pb-best-acc" class="pb-card-val">0%</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 30s CODE SPRINT</div>
+          <div class="pb-card-title">Best 30s code sprint</div>
           <div id="prog-pb-30s" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 60s CODE RUN</div>
+          <div class="pb-card-title">Best 60s code run</div>
           <div id="prog-pb-60s" class="pb-card-val">0</div>
         </div>
         <div class="pb-card">
-          <div class="pb-card-title">BEST 120s CODE ENDURANCE</div>
+          <div class="pb-card-title">Best 120s code endurance</div>
           <div id="prog-pb-120s" class="pb-card-val">0</div>
         </div>
       </div>
@@ -163,8 +178,8 @@
       <!-- Programming Speed Progression Curve -->
       <div class="chart-box" style="margin-top:1.25rem;" aria-label="Programming Speed Progression Curve">
         <div class="panel-header">
-          <h2 style="font-size:1.05rem;">📈 PROGRAMMING WPM PROGRESSION CURVE</h2>
-          <span class="badge badge-dark">CODE SESSION SPEED CURVE</span>
+          <h2 style="font-size:1.05rem;">Programming WPM progression curve</h2>
+          <span class="badge badge-dark">Code session speed curve</span>
         </div>
         <div class="chart-wrapper">
           <canvas id="programming-chart"></canvas>
@@ -174,8 +189,8 @@
       <!-- Programming Language Breakdown Cards -->
       <div class="neo-card" style="margin-top:1.25rem;" aria-label="Language Performance Breakdown">
         <div class="panel-header" style="margin-bottom:0.65rem;">
-          <h3 style="font-size:1rem;">⚡ PERFORMANCE BY PROGRAMMING LANGUAGE</h3>
-          <span class="badge badge-yellow">LANGUAGE BENCHMARKS</span>
+          <h3 style="font-size:1rem;">Performance by programming language</h3>
+          <span class="badge badge-yellow">Language benchmarks</span>
         </div>
         <div id="prog-lang-stats-grid" class="prog-lang-grid">
           <!-- Dynamically populated language breakdown cards -->
@@ -185,10 +200,10 @@
       <!-- Programming Session History Table -->
       <div class="archives-table-card" style="margin-top:1.25rem;" aria-label="Programming Session Archives">
         <div class="panel-header">
-          <h3 style="font-size:1.05rem;">📜 PROGRAMMING SESSION HISTORY</h3>
+          <h3 style="font-size:1.05rem;">Programming session history</h3>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="btn-export-prog-csv" class="btn-sm btn-secondary">💾 Export Programming CSV</button>
-            <button type="button" id="btn-clear-prog-history" class="btn-sm btn-accent">🗑️ Clear Code Data</button>
+            <button type="button" id="btn-export-prog-csv" class="btn-sm btn-secondary">Export Programming CSV</button>
+            <button type="button" id="btn-clear-prog-history" class="btn-sm btn-accent">Clear Code Data</button>
           </div>
         </div>
 
@@ -223,5 +238,6 @@
   <script src="../js/settings.js"></script>
   <script src="../js/analytics.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/arcade.js"></script>
 </body>
 </html>

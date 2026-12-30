@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>if (localStorage.getItem("typee-theme") === "dark") document.documentElement.classList.add("night");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type.e — Targeted Practice Arena</title>
   <meta name="description" content="Type.e Dedicated Practice: Systematic weak-key eradication, common n-gram combinations, and dexterity exercises.">
@@ -14,30 +15,33 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/practice.css">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <link rel="stylesheet" href="../css/studio.css">
+  <link rel="icon" href="../assets/fox-face.jpg">
+  <link rel="stylesheet" href="../css/coach.css">
 </head>
-<body>
+<body class="training">
 
   <!-- ======================================================================
        HEADER
        ====================================================================== -->
   <header class="app-header">
     <div class="header-left">
-      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> BACK</button>
+      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> Back</button>
       <a href="home.html" class="brand-logo" aria-label="Type.e Home">
-        <span class="brand-text">TYPE.<span class="brand-box">E</span></span>
+        <span class="brand-text"><img src="../assets/fox-face.jpg" alt="">type<span>.e</span></span>
       </a>
       <div class="header-divider"></div>
-      <span class="brand-tagline">WEAK-KEY DEXTERITY TRAINING</span>
+      <span class="brand-tagline">Type smarter.</span>
     </div>
 
-    <nav class="header-nav" aria-label="Dashboard navigation">
-      <a href="home.html" class="nav-link">HOME</a>
-      <a href="race.html" class="nav-link">RACE TRACK</a>
-      <a href="practice.html" class="nav-link active">PRACTICE</a>
-      <a href="analytics.html" class="nav-link">ANALYTICS</a>
-    </nav>
+    <!-- Navigation Links -->
+    <nav class="header-nav" aria-label="Primary"><a href="home.html" class="nav-link">Home</a>
+<a href="practice.html" class="nav-link active" aria-current="page">Practice</a>
+<a href="analytics.html" class="nav-link">Stats</a></nav>
 
-    <div class="header-tools">
+
+    <div class="header-tools"><button class="btn-sm" id="theme" aria-label="Dark theme" aria-pressed="false">Dark</button>
       <button type="button" id="btn-sound-toggle" class="btn-sm" aria-label="Toggle Sound Effects">
         🔇 SOUND: OFF
       </button>
@@ -49,86 +53,33 @@
        ====================================================================== -->
   <main class="practice-container">
 
-    <!-- 1. WEAK-KEY ANALYSIS & DIAGNOSTICS -->
-    <section class="practice-banner-card" aria-label="Weak Key Analysis">
-      <div class="panel-header">
-        <h2 style="font-size:1.15rem;">🎯 WEAK-KEY ANALYSIS &amp; DIAGNOSTICS</h2>
-        <span class="badge badge-yellow">TELEMETRY SCANNER</span>
+    <aside class="coach" aria-label="Fox coach">
+      <div class="coach-portrait" aria-hidden="true"><div class="coach-fox"></div></div>
+      <div class="coach-bubble">
+        <h1 id="coach-title">Let’s warm up!</h1>
+        <p id="coach-note"></p>
+        <div class="coach-cue"><span>Next</span><kbd id="coach-key"></kbd><strong id="coach-finger"></strong></div>
       </div>
-
-      <p style="font-size:0.92rem; font-weight:600; line-height:1.6; color:var(--color-black);">
-        Type.e analyzes individual keystrokes from your circuit sprints to isolate mechanical hesitations and error-prone keys.
-        Below are your highest-error bottleneck characters:
-      </p>
-
-      <!-- Target Keys Container -->
-      <div class="weak-key-targets-box">
-        <div style="flex:1;">
-          <div style="font-size:0.75rem; font-weight:900; text-transform:uppercase; letter-spacing:0.04em;">DETECTED BOTTLENECK KEYS:</div>
-          <div id="practice-drill-keys" class="target-chips-container" style="margin-top:0.45rem;">
-            <!-- Dynamically populated chips -->
-          </div>
-        </div>
-        <div class="analysis-tip-pill" id="analysis-tip-pill">
-          ⚡ SPRINT DATA ANALYZED
-        </div>
+      <section class="key-plan">
+        <h2 id="key-plan-title">Keys to practice</h2>
+        <div id="practice-drill-keys"></div>
+      </section>
+    </aside>
+    <section class="practice-stage-card" aria-label="Typing practice">
+      <div class="drill-heading"><h2>Practice</h2><span id="daily"></span></div>
+      <div class="focus-selector-grid" role="group" aria-label="Choose a drill">
+        <button class="focus-btn" data-focus="weak">Key drills</button>
+        <button class="focus-btn" data-focus="combos">Combos</button>
+        <button class="focus-btn" data-focus="difficult">Tricky words</button>
+        <button class="focus-btn" data-focus="general">Rhythm</button>
       </div>
-    </section>
-
-    <!-- 2. PRACTICE CONFIGURATION: FOCUS MODES -->
-    <section class="practice-config-card" aria-label="Practice Focus Configuration">
-      <div class="panel-header">
-        <h2 style="font-size:1.05rem;">⚙️ PRACTICE FOCUS</h2>
-        <span class="badge badge-dark">SELECT DRILL TYPE</span>
-      </div>
-
-      <div class="focus-selector-grid">
-        <button type="button" class="focus-btn active" data-focus="weak">
-          <span class="focus-btn-icon">🎯</span>
-          <span class="focus-btn-title">Weakest Keys</span>
-          <span class="focus-btn-desc">High-density sentences exercising your top error keys</span>
-        </button>
-
-        <button type="button" class="focus-btn" data-focus="combos">
-          <span class="focus-btn-icon">⚡</span>
-          <span class="focus-btn-title">Common Combos</span>
-          <span class="focus-btn-desc">Frequent n-grams (-tion, -ing, th-, ough, qu-)</span>
-        </button>
-
-        <button type="button" class="focus-btn" data-focus="difficult">
-          <span class="focus-btn-icon">🧩</span>
-          <span class="focus-btn-title">Difficult Words</span>
-          <span class="focus-btn-desc">Complex finger gymnastics &amp; awkward transitions</span>
-        </button>
-
-        <button type="button" class="focus-btn" data-focus="general">
-          <span class="focus-btn-icon">📖</span>
-          <span class="focus-btn-title">General Dexterity</span>
-          <span class="focus-btn-desc">Balanced, natural sentences for smooth rhythm</span>
-        </button>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-        <span id="active-focus-label" style="font-size:0.82rem; font-weight:850; text-transform:uppercase;">CURRENT FOCUS: WEAKEST KEYS</span>
-        <button type="button" id="btn-gen-exercise" class="btn-sm btn-secondary">
-          🔄 Generate Another Exercise
-        </button>
-      </div>
-    </section>
-
-    <!-- 3. DEDICATED PRACTICE TYPING STAGE -->
-    <section class="practice-stage-card" aria-label="Typing Practice Area">
-      <div class="panel-header">
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <h2 style="font-size:1.05rem;">⌨️ PRACTICE ARENA</h2>
-          <span id="practice-status-badge" class="badge badge-yellow">READY TO TYPE</span>
-        </div>
+      <div class="drill-toolbar">
+        <span id="active-focus-label"></span>
         <div class="stage-tools">
-          <button type="button" id="btn-practice-restart" class="btn-sm">🔄 Restart</button>
-          <button type="button" id="btn-practice-next" class="btn-sm btn-primary">⏭️ Next Drill</button>
+          <button type="button" id="btn-practice-restart" class="btn-sm">Restart</button>
+          <button type="button" id="btn-practice-next" class="btn-sm btn-primary">Next drill →</button>
         </div>
       </div>
-
       <!-- Passage Display -->
       <div class="practice-passage-wrapper">
         <div id="practice-passage-display" class="practice-passage-display" tabindex="0" role="textbox" aria-readonly="true">
@@ -140,7 +91,7 @@
 
       <!-- Progress Track -->
       <div class="passage-footer-row">
-        <span>EXERCISE PROGRESS</span>
+        <span>Exercise progress</span>
         <div class="passage-progress-track">
           <div id="practice-progress-fill" class="passage-progress-bar"></div>
         </div>
@@ -150,19 +101,19 @@
       <!-- Live Telemetry HUD -->
       <div class="practice-hud-grid">
         <div class="practice-hud-card highlight">
-          <div class="metric-label" style="color:var(--color-black);">LIVE WPM</div>
+          <div class="metric-label" style="color:var(--color-black);">WPM</div>
           <div id="practice-live-wpm" class="practice-hud-val">0</div>
         </div>
         <div class="practice-hud-card">
-          <div class="metric-label">ACCURACY</div>
+          <div class="metric-label">Accuracy</div>
           <div id="practice-live-acc" class="practice-hud-val">100%</div>
         </div>
         <div class="practice-hud-card">
-          <div class="metric-label">CORRECT CHARS</div>
+          <div class="metric-label">Correct</div>
           <div id="practice-live-chars" class="practice-hud-val" style="color:var(--color-correct);">0</div>
         </div>
         <div class="practice-hud-card">
-          <div class="metric-label">MISTAKES</div>
+          <div class="metric-label">Mistakes</div>
           <div id="practice-live-errors" class="practice-hud-val" style="color:var(--color-incorrect);">0</div>
         </div>
       </div>
@@ -171,11 +122,11 @@
       <div class="keyboard-card" style="margin-top: 0.5rem;">
         <div class="kb-top-bar">
           <div style="display:flex; align-items:center; gap:0.5rem;">
-            <strong style="font-size:0.85rem; letter-spacing:0.02em;">ON-SCREEN KEYBOARD &amp; ERROR HEATMAP</strong>
-            <span id="practice-kb-layout-badge" class="badge badge-yellow">QWERTY</span>
+            <strong style="font-size:0.85rem; letter-spacing:0.02em;">Keyboard accuracy</strong>
+            <span id="practice-kb-layout-badge" class="badge badge-yellow">Qwerty</span>
           </div>
           <div class="kb-legend">
-            <span>Accuracy:</span>
+
             <div class="legend-swatch" style="background:var(--hm-excellent);"></div><span>&gt;97%</span>
             <div class="legend-swatch" style="background:var(--hm-low);"></div><span>92-97%</span>
             <div class="legend-swatch" style="background:var(--hm-med);"></div><span>85-92%</span>
@@ -199,40 +150,41 @@
   <div id="modal-practice-results" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-window">
       <div class="modal-header">
-        <h2>🎯 DRILL COMPLETE!</h2>
+        <h2>DRILL COMPLETE!</h2>
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Close modal">&times;</button>
       </div>
       <div class="modal-body">
-        <div id="practice-result-banner" class="race-outcome-banner winner-player">
+        <div class="coach-fox" aria-hidden="true"></div><div id="practice-result-banner" class="race-outcome-banner winner-player">
           🌟 DRILL FINISHED!
         </div>
 
         <div class="results-grid">
           <div class="result-box highlight">
-            <div class="metric-label" style="color:var(--color-black);">SPEED</div>
+            <div class="metric-label" style="color:var(--color-black);">Speed</div>
             <div id="practice-res-wpm" class="result-box-num">0 WPM</div>
           </div>
           <div class="result-box">
-            <div class="metric-label">ACCURACY</div>
+            <div class="metric-label">Accuracy</div>
             <div id="practice-res-acc" class="result-box-num">100%</div>
           </div>
           <div class="result-box">
-            <div class="metric-label">TIME</div>
+            <div class="metric-label">Time</div>
             <div id="practice-res-time" class="result-box-num">0s</div>
           </div>
         </div>
 
         <!-- Feedback & Improvement Suggestion -->
+        <p id="drill-comparison" hidden></p>
         <div class="practice-feedback-card">
-          <div style="font-weight:900; font-size:0.82rem; text-transform:uppercase; margin-bottom:0.35rem;">💡 COACH ADVICE:</div>
+          <div style="font-weight:900; font-size:0.82rem; text-transform:uppercase; margin-bottom:0.35rem;">Fox coach</div>
           <p id="practice-feedback-text" style="font-size:0.88rem; font-weight:600; line-height:1.5; color:var(--color-black);">
             Keep practicing to develop rhythmic cadence.
           </p>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="btn-practice-again" class="btn-secondary">🔄 Try Another Drill</button>
-        <button type="button" id="btn-practice-race" class="btn-primary">🏎️ Test on Circuit</button>
+        <button type="button" id="btn-practice-again" class="btn-secondary">Next drill</button>
+        <button type="button" id="btn-practice-race" class="btn-primary">Start race</button>
       </div>
     </div>
   </div>
@@ -243,8 +195,11 @@
   <script src="../js/storage.js"></script>
   <script src="../js/settings.js"></script>
   <script src="../js/keyboard.js"></script>
+  <script src="../js/coach.js"></script>
   <script src="../js/practice.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/arcade.js"></script>
 </body>
 </html>
+
 

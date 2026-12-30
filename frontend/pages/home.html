@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>if (localStorage.getItem("typee-theme") === "dark") document.documentElement.classList.add("night");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type.e — Type Smarter. Improve Faster.</title>
   <meta name="description" content="Type.e: Turn your typing into progress. Measure speed, locate mechanical weak keys, and drill for rapid improvement.">
@@ -13,81 +14,72 @@
 
   <!-- Core & Page Stylesheets -->
   <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/arcade.css">
+  <link rel="stylesheet" href="../css/studio.css">
+  <link rel="icon" href="../assets/fox-face.jpg">
   <link rel="stylesheet" href="../css/home.css">
 </head>
-<body>
+<body class="home">
 
   <!-- ======================================================================
        HEADER: Brand Wordmark, Tagline & Navigation
        ====================================================================== -->
   <header class="app-header">
     <div class="header-left">
-      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> BACK</button>
+      <button type="button" id="btn-header-back" class="btn-header-back" aria-label="Go Back"><span class="back-arrow">←</span> Back</button>
       <a href="home.html" class="brand-logo" aria-label="Type.e Home">
-        <span class="brand-text">TYPE.<span class="brand-box">E</span></span>
+        <span class="brand-text"><img src="../assets/fox-face.jpg" alt="">type<span>.e</span></span>
       </a>
       <div class="header-divider"></div>
-      <span class="brand-tagline">TYPE SMARTER. IMPROVE FASTER.</span>
+      <span class="brand-tagline">Type smarter.</span>
     </div>
 
-    <!-- Navigation Bar -->
-    <nav class="header-nav" aria-label="Primary navigation">
-      <a href="home.html" class="nav-link active">HOME</a>
-      <a href="race.html" class="nav-link">RACE</a>
-      <a href="analytics.html" class="nav-link">STATS</a>
-      <a href="practice.html" class="nav-link">PRACTICE</a>
-    </nav>
+    <!-- Navigation Links -->
+    <nav class="header-nav" aria-label="Primary"><a href="home.html" class="nav-link active" aria-current="page">Home</a>
+<a href="practice.html" class="nav-link">Practice</a>
+<a href="analytics.html" class="nav-link">Stats</a></nav>
+
+
+    <div class="header-tools"><button class="btn-sm" id="theme" aria-label="Dark theme" aria-pressed="false">Dark</button>
+      <button type="button" id="btn-sound-toggle" class="btn-sm" aria-label="Toggle Sound Effects">
+        🔇 SOUND: OFF
+      </button>
+    </div>
   </header>
 
-  <!-- ======================================================================
-       MAIN CONTENT: Neo-Brutalist Stage with home-background.jpeg Artwork
-       ====================================================================== -->
-  <main class="home-container">
-
-    <div class="home-stage-wrapper">
-      <div class="home-hero-stage" role="region" aria-label="Type.e Arena Configuration">
-
-        <!-- Open viewing spacer for headline and mechanical keyboard in home-background.jpeg -->
-        <div class="hero-artwork-spacer" aria-hidden="true"></div>
-
-        <!-- Centered balanced wrapper for configuration cards, CTA and footer over the cream artwork base -->
-        <div class="home-content-inner">
-
-          <!-- CONFIGURATION SECTION: FIVE EQUALLY BALANCED CARDS IN ONE ROW -->
-          <section class="config-section" aria-label="Game Configuration">
-            <div class="config-grid">
-
-              <!-- CARD 1: DIFFICULTY LEVEL (With Dedicated Programming Mode) -->
-              <div class="config-card">
-                <div class="config-card-header">
-                  <span class="config-card-icon">🎯</span>
-                  <h2 class="config-card-title">DIFFICULTY LEVEL</h2>
-                </div>
-                <div class="config-options">
-                  <button type="button" class="config-btn opt-diff active" data-val="easy">
-                    <span>Easy</span>
-                    <span class="config-btn-sub">Simple words &amp; short sentences</span>
-                  </button>
-                  <button type="button" class="config-btn opt-diff" data-val="medium">
-                    <span>Medium</span>
-                    <span class="config-btn-sub">Normal sentences &amp; punctuation</span>
-                  </button>
-                  <button type="button" class="config-btn opt-diff" data-val="hard">
-                    <span>Hard</span>
-                    <span class="config-btn-sub">Complex words &amp; symbols</span>
-                  </button>
-                  <button type="button" class="config-btn opt-diff" data-val="programming">
-                    <span style="display:flex; align-items:center; gap:0.4rem;">
-                      <span>Programming</span>
-                      <span class="badge badge-yellow" style="font-size:0.6rem; padding:0.1rem 0.35rem;">CODE</span>
-                    </span>
-                    <span class="config-btn-sub">Practice real-world code snippets, syntax and programming symbols.</span>
-                  </button>
-
-                  <!-- Dedicated Programming Options Panel (Active only when Programming is selected) -->
-                  <div id="programming-config-panel" class="programming-config-panel" style="display: none;">
+  
+  <main class="launch">
+    <div class="fox-stage">
+      <div class="sunset" aria-hidden="true"></div>
+      <svg class="orbit" viewBox="0 0 700 700" fill="none" aria-hidden="true">
+        <path d="M130 535C-145 451 373 182 597 214S606 430 381 503S45 564 29 467" stroke="currentColor" stroke-width="3" stroke-dasharray="9 13" stroke-linecap="round"/>
+        <path d="M100 125q28 1 31-34 1 34 30 36-28 3-30 34-3-31-31-36M561 520q32-2 35-45 3 43 35 45-32 3-35 43-3-40-35-43M529 85q16-2 18-23 2 21 18 23-16 2-18 23-2-21-18-23M53 388q16-2 18-23 2 21 18 23-16 2-18 23-2-21-18-23" fill="currentColor"/>
+      </svg>
+      <span class="keycap key-a" aria-hidden="true">A</span>
+      <span class="keycap key-enter" aria-hidden="true">↵</span>
+      <span class="keycap key-shift" aria-hidden="true">⇧</span>
+      <video class="buddy" autoplay muted loop playsinline disablepictureinpicture poster="../assets/fox.jpg" src="../assets/fox.webm" aria-label="Type.e fox typing on a phone"></video>
+    </div>
+    <section class="intro">
+      
+      <h1>Type at your <em>pace.<svg viewBox="0 0 210 25" aria-hidden="true"><path d="M4 21Q81 -2 204 7Q85 5 4 21" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></em></h1>
+      <p>Race your ghost and beat your personal best.</p>
+    </section>
+    <section class="setup" aria-label="Race settings">
+      
+      <fieldset><legend>Opponent</legend><div class="segments rivals">
+        <button data-rival="solo" class="active" aria-pressed="true">Solo + ghost</button>
+        <button data-rival="friends" aria-pressed="false">Friends</button>
+      </div></fieldset>
+      <fieldset><legend>Mode</legend>
+        <div class="segments"><button data-mode="normal">Text</button><button data-mode="programming">Code</button><button data-mode="custom">Custom</button></div>
+      </fieldset>
+      <fieldset id="levels"><legend>Difficulty</legend><div class="segments"><button class="opt-diff" data-val="easy">easy</button>
+<button class="opt-diff" data-val="medium">medium</button>
+<button class="opt-diff" data-val="hard">hard</button></div></fieldset>
+      <div id="programming-config-panel" class="programming-config-panel" hidden>
                     <div class="prog-config-group">
-                      <label for="prog-lang-select" class="prog-config-label">LANGUAGE</label>
+                      <label for="prog-lang-select" class="prog-config-label">Language</label>
                       <select id="prog-lang-select" class="prog-select" aria-label="Select Programming Language">
                         <option value="javascript">JavaScript (ES6+)</option>
                         <option value="python">Python</option>
@@ -101,129 +93,28 @@
                     </div>
 
                     <div class="prog-config-group">
-                      <span class="prog-config-label">CODE DIFFICULTY</span>
+                      <span class="prog-config-label">Level</span>
                       <div class="prog-diff-pills" role="group" aria-label="Programming Difficulty">
                         <button type="button" class="prog-diff-pill" data-pdiff="beginner" title="Simple syntax, variables, basic conditions">Beginner</button>
-                        <button type="button" class="prog-diff-pill active" data-pdiff="intermediate" title="Functions, loops, arrays, objects">Interm.</button>
+                        <button type="button" class="prog-diff-pill active" data-pdiff="intermediate" title="Functions, loops, arrays, objects">Medium</button>
                         <button type="button" class="prog-diff-pill" data-pdiff="advanced" title="Nested logic, algorithms, data structures">Advanced</button>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-
-              <!-- CARD 2: SET TIME -->
-              <div class="config-card">
-                <div class="config-card-header">
-                  <span class="config-card-icon">⏱️</span>
-                  <h2 class="config-card-title">SET TIME</h2>
-                </div>
-                <div class="config-options">
-                  <button type="button" class="config-btn opt-time" data-val="30">
-                    <span>30 seconds</span>
-                    <span class="config-btn-sub">High-speed burst sprint</span>
-                  </button>
-                  <button type="button" class="config-btn opt-time active" data-val="60">
-                    <span>60 seconds</span>
-                    <span class="config-btn-sub">Standard circuit race</span>
-                  </button>
-                  <button type="button" class="config-btn opt-time" data-val="120">
-                    <span>120 seconds</span>
-                    <span class="config-btn-sub">Endurance speed run</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- CARD 3: CHOICE -->
-              <div class="config-card">
-                <div class="config-card-header">
-                  <span class="config-card-icon">📝</span>
-                  <h2 class="config-card-title">CHOICE</h2>
-                </div>
-                <div class="config-options">
-                  <button type="button" class="config-btn opt-choice active" data-val="default">
-                    <span>Default Prompts</span>
-                    <span class="config-btn-sub">Authentic curated passages</span>
-                  </button>
-                  <button type="button" class="config-btn opt-choice" data-val="custom">
-                    <span>Custom Text</span>
-                    <span class="config-btn-sub">Paste custom training text</span>
-                  </button>
-
-                  <!-- Custom text input displayed strictly when Custom Text is active -->
-                  <div id="custom-text-wrapper" class="custom-text-wrapper" style="display: none;">
-                    <textarea id="custom-text-input" class="custom-text-box" placeholder="Paste your passage here (min 15 chars)..."></textarea>
-                  </div>
-                </div>
-              </div>
-
-              <!-- CARD 4: KEYBOARD LAYOUT -->
-              <div class="config-card">
-                <div class="config-card-header">
-                  <span class="config-card-icon">⌨️</span>
-                  <h2 class="config-card-title">KEYBOARD LAYOUT</h2>
-                </div>
-                <div class="config-options">
-                  <button type="button" class="config-btn opt-layout active" data-val="qwerty">
-                    <span>QWERTY</span>
-                    <span class="config-btn-sub">Universal standard</span>
-                  </button>
-                  <button type="button" class="config-btn opt-layout" data-val="dvorak">
-                    <span>DVORAK</span>
-                    <span class="config-btn-sub">Ergonomic keyflow</span>
-                  </button>
-                  <button type="button" class="config-btn opt-layout" data-val="colemak">
-                    <span>COLEMAK</span>
-                    <span class="config-btn-sub">Modern touch-typing</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- CARD 5: VISUAL STYLE (Locked to Single Unified Neo-Brutalist Theme) -->
-              <div class="config-card">
-                <div class="config-card-header">
-                  <span class="config-card-icon">🏁</span>
-                  <h2 class="config-card-title">VISUAL STYLE</h2>
-                </div>
-                <div class="config-options">
-                  <div class="config-btn active" style="cursor:default;">
-                    <span>Arcade Neo</span>
-                    <span class="config-btn-sub">High-contrast yellow, bold borders &amp; offset shadows</span>
-                  </div>
-                  <div style="border:var(--border-thin); background:var(--color-surface-alt); padding:0.6rem; font-size:0.75rem; font-weight:750; color:var(--color-muted);">
-                    ✦ Unified arcade aesthetic with 60 FPS SVG circuit telemetry.
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-          <!-- MAIN CALL-TO-ACTION: ENTER THE ARENA -->
-          <section class="cta-section">
-            <button type="button" id="btn-enter-arena" class="btn-enter-arena">
-              <span>ENTER THE ARENA</span>
-              <span>▶</span>
-            </button>
-          </section>
-
-          <!-- BOTTOM DECORATIVE AREA -->
-          <div class="bottom-branding">
-            <div class="bottom-brand-left">
-              <span>TEAM 4 LOOPS</span>
-              <span>&bull;</span>
-              <span>TYPE.E</span>
-            </div>
-            <div class="bottom-tagline">
-              TYPE &bull; TRACK &bull; IMPROVE
-            </div>
-          </div>
-
-        </div> <!-- .home-content-inner -->
-
-      </div> <!-- .home-hero-stage -->
-    </div> <!-- .home-stage-wrapper -->
-
+      <label id="custom-text-wrapper" hidden>Your passage
+        <textarea id="custom-text-input" placeholder="Paste at least 15 characters" minlength="15"></textarea>
+      </label>
+      <fieldset><legend>Duration</legend><div class="segments"><button class="opt-time" data-val="30">30s</button>
+<button class="opt-time" data-val="60">60s</button>
+<button class="opt-time" data-val="120">120s</button></div></fieldset>
+      <details><summary>Keyboard layout · <span id="layout-name"></span></summary>
+        <div class="segments"><button class="opt-layout" data-val="qwerty">qwerty</button>
+<button class="opt-layout" data-val="dvorak">dvorak</button>
+<button class="opt-layout" data-val="colemak">colemak</button></div>
+      </details>
+      <button class="start" id="btn-enter-arena">Start race <span aria-hidden="true">→</span></button>
+    </section>
+    <a id="recent" href="analytics.html"></a>
   </main>
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
@@ -234,5 +125,7 @@
   <script src="../js/typing-engine.js"></script>
   <script src="../js/keyboard.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/arcade.js"></script>
 </body>
 </html>
+

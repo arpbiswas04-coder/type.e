@@ -202,15 +202,10 @@ class PracticeEngine {
     this.inputEl = document.querySelector("#practice-typing-input");
 
     this.analyzeKeys();
-    this.renderTargets();
     this.bindEvents();
-
-    // Default to 'weak' if we have weak keys; otherwise 'general'
-    if (this.targetKeys.length === 0) {
-      this.focusMode = "general";
-      this.updateActiveFocusUI("general");
-    }
-
+    const requested=new URLSearchParams(location.search).get('key');
+    if(requested && /^[ -~]$/.test(requested))this.activeKey=requested.toLowerCase();
+    else if(!this.targetKeys.length)this.focusMode='general';
     this.generateNewDrill();
   }
 
@@ -242,15 +237,6 @@ class PracticeEngine {
     }
 
     // 4. Modal Buttons
-    const againBtn = document.querySelector("#btn-practice-again");
-    if (againBtn) {
-      againBtn.onclick = () => {
-        const modal = document.querySelector("#modal-practice-results");
-        if (modal) modal.classList.remove("active");
-        this.generateNewDrill();
-      };
-    }
-
     const raceBtn = document.querySelector("#btn-practice-race");
     if (raceBtn) {
       raceBtn.onclick = () => {
@@ -261,6 +247,7 @@ class PracticeEngine {
     // 5. Typing Input Handler
     if (this.inputEl) {
       this.inputEl.value = "";
+      this.inputEl.onbeforeinput=()=>this.inputEl.setSelectionRange(this.inputEl.value.length,this.inputEl.value.length);
       this.inputEl.oninput = (e) => this.handleTypingInput(e);
       this.inputEl.onkeydown = (e) => this.handleTypingKeyDown(e);
       this.inputEl.onkeyup = (e) => this.handleTypingKeyUp(e);
@@ -268,7 +255,7 @@ class PracticeEngine {
 
     if (this.displayEl) {
       this.displayEl.onclick = () => {
-        if (this.inputEl) this.inputEl.focus();
+        if (this.inputEl) this.inputEl.focus({ preventScroll: true });
       };
     }
 
@@ -288,15 +275,16 @@ class PracticeEngine {
   updateActiveFocusUI(mode) {
     document.querySelectorAll(".focus-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.focus === mode);
+      btn.setAttribute("aria-pressed", btn.dataset.focus === mode);
     });
 
     const labelEl = document.querySelector("#active-focus-label");
     if (labelEl) {
       const titles = {
-        weak: this.activeKey ? `FOCUS: WEAK KEY [${this.activeKey.toUpperCase()}]` : "FOCUS: WEAKEST KEYS",
-        combos: "FOCUS: COMMON LETTER COMBOS",
-        difficult: "FOCUS: DIFFICULT WORDS",
-        general: "FOCUS: GENERAL DEXTERITY"
+        weak: this.activeKey ? `Focus · Key [${foxCoach.name(this.activeKey)}]` : "Focus · Weakest keys",
+        combos: "Focus · Common combinations",
+        difficult: "Focus · Difficult words",
+        general: "Focus · Steady rhythm"
       };
       labelEl.textContent = titles[mode] || "PRACTICE FOCUS";
     }
@@ -309,7 +297,7 @@ class PracticeEngine {
 
     Object.keys(stats).forEach(k => {
       const s = stats[k];
-      if (s.attempts >= 3 && s.errors > 0) {
+      if (/^[ -~]$/.test(k) && s.attempts >= 3 && s.errors > 0) {
         weak.push({
           key: k.toLowerCase(),
           attempts: s.attempts,
@@ -324,59 +312,18 @@ class PracticeEngine {
     return this.targetKeys;
   }
 
-  renderTargets() {
-    const container = document.querySelector("#practice-drill-keys");
-    const tipPill = document.querySelector("#analysis-tip-pill");
-    if (!container) return;
-    container.innerHTML = "";
-
-    if (this.targetKeys.length === 0) {
-      container.innerHTML = `<span style="font-size:0.85rem; font-weight:700; color:var(--color-black);">✨ No high-error keys detected yet! Complete sprints in the Arena to log keystroke telemetry.</span>`;
-      if (tipPill) tipPill.textContent = "💡 GENERAL EXERCISES READY";
-      return;
-    }
-
-    if (tipPill) {
-      tipPill.textContent = `🎯 ${this.targetKeys.length} BOTTLENECKS DETECTED`;
-    }
-
-    this.targetKeys.forEach(wk => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "practice-chip";
-      chip.innerHTML = `${wk.key.toUpperCase()} <span>${wk.rate}% err (${wk.errors}/${wk.attempts})</span>`;
-      chip.title = `Click to drill key [${wk.key.toUpperCase()}] specifically`;
-
-      chip.onclick = () => {
-        this.activeKey = wk.key;
-        this.focusMode = "weak";
-        this.updateActiveFocusUI("weak");
-        this.generateNewDrill();
-      };
-
-      container.appendChild(chip);
-    });
-  }
-
   selectDrillText() {
-    if (this.focusMode === "weak") {
-      let key = this.activeKey;
-      if (!key && this.targetKeys.length > 0) {
-        // Pick one of top weak keys randomly
-        const pick = this.targetKeys[Math.floor(Math.random() * this.targetKeys.length)];
-        key = pick.key;
+    if(this.focusMode==='weak'){
+      const key=this.activeKey || this.targetKeys[0]?.key || foxCoach.warmup[0];
+      this.activeKey=key;
+      if(key===' ')return 'A calm fox can run on the sand and rest by the sea.';
+      const pool=WEAK_KEY_DRILLS[key]?.filter(line=>line.toLowerCase().includes(key));
+      if(pool?.length){
+        const alternatives=pool.filter(line=>line!==this.passageText);
+        const choices=alternatives.length?alternatives:pool;
+        return choices[Math.floor(Math.random()*choices.length)];
       }
-
-      if (key && WEAK_KEY_DRILLS[key] && WEAK_KEY_DRILLS[key].length > 0) {
-        const pool = WEAK_KEY_DRILLS[key];
-        return pool[Math.floor(Math.random() * pool.length)];
-      }
-
-      // If no weak key or key not in dictionary, pick from all weak drills
-      const allKeys = Object.keys(WEAK_KEY_DRILLS);
-      const randKey = allKeys[Math.floor(Math.random() * allKeys.length)];
-      const pool = WEAK_KEY_DRILLS[randKey];
-      return pool[Math.floor(Math.random() * pool.length)];
+      return ['fox','bay','race','type','fast','slow','go'].map(word=>word+key).join(' ');
     }
 
     if (this.focusMode === "combos") {
@@ -410,7 +357,7 @@ class PracticeEngine {
     if (this.inputEl) {
       this.inputEl.value = "";
       this.inputEl.disabled = false;
-      this.inputEl.focus();
+      this.inputEl.focus({ preventScroll: true });
     }
 
     this.renderPassageSpans();
@@ -434,7 +381,7 @@ class PracticeEngine {
     if (this.inputEl) {
       this.inputEl.value = "";
       this.inputEl.disabled = false;
-      this.inputEl.focus();
+      this.inputEl.focus({ preventScroll: true });
     }
 
     this.renderPassageSpans();
@@ -445,6 +392,7 @@ class PracticeEngine {
   renderPassageSpans() {
     if (!this.displayEl) return;
     this.displayEl.innerHTML = "";
+    this.displayEl.scrollTop = 0;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < this.chars.length; i++) {
@@ -458,6 +406,7 @@ class PracticeEngine {
 
     this.displayEl.appendChild(frag);
     this.updateProgressBar(0);
+    foxCoach.begin(this);
   }
 
   startDrill() {
@@ -506,6 +455,8 @@ class PracticeEngine {
         this.totalAttempted++;
         const targetKey = expectedChar.toLowerCase();
 
+        this.streak=isMatch?this.streak+1:0;
+        if(!isMatch)this.mistakes.set(targetKey,(this.mistakes.get(targetKey)||0)+1);
         if (isMatch) {
           this.correctChars++;
           this.trackKey(targetKey, true);
@@ -522,6 +473,7 @@ class PracticeEngine {
         }
       }
     } else if (diff < 0) {
+      this.streak=0;
       // Backspace
       let correct = 0;
       let incorrect = 0;
@@ -537,6 +489,7 @@ class PracticeEngine {
     this.currentIndex = Math.min(currentLen, this.chars.length);
 
     this.updateHighlights(currentVal);
+    foxCoach.guide(this);
     this.calcStats();
     this.updateHUD();
 
@@ -550,10 +503,7 @@ class PracticeEngine {
       window.TypeEKeyboard.highlightKey(e.key, true);
     }
 
-    if (e.key === "Tab") {
-      e.preventDefault();
-      this.generateNewDrill();
-    } else if (e.key === "Escape") {
+    if (e.key === "Escape" && !document.body.classList.contains("focused")) {
       e.preventDefault();
       this.restartDrill();
     }
@@ -572,14 +522,15 @@ class PracticeEngine {
     } else if (char === "Space") {
       this.inputEl.value += " ";
     } else if (char.length === 1) {
-      this.inputEl.value += char;
+      const expected=this.chars[this.currentIndex];
+      this.inputEl.value += expected && foxCoach.locate(expected).code===char ? expected : char;
     }
     this.handleTypingInput();
-    this.inputEl.focus();
+    this.inputEl.focus({ preventScroll: true });
   }
 
   trackKey(key, isCorrect) {
-    if (!key || key === " ") return;
+    if (!key) return;
     const state = window.TypeEStorage.get();
     if (!state.keyStatistics) state.keyStatistics = {};
     if (!state.keyStatistics[key]) {
@@ -627,7 +578,11 @@ class PracticeEngine {
 
     const active = spans[currentVal.length];
     if (active) {
-      active.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      const box = this.displayEl;
+      const top = active.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      if (top < 0 || top + active.offsetHeight > box.clientHeight) {
+        box.scrollTop += top - box.clientHeight / 3;
+      }
     }
 
     const pct = Math.min(100, Math.round((currentVal.length / this.chars.length) * 100));
@@ -649,7 +604,8 @@ class PracticeEngine {
     this.liveWPM = Math.round(netWords / elapsedMinutes);
 
     if (this.totalAttempted > 0) {
-      this.liveAccuracy = Math.max(0, Math.round((this.correctChars / this.totalAttempted) * 100));
+      const missed=[...this.mistakes.values()].reduce((n,c)=>n+c,0);
+      this.liveAccuracy=Math.round(100*(this.totalAttempted-missed)/this.totalAttempted);
     } else {
       this.liveAccuracy = 100;
     }
@@ -664,7 +620,7 @@ class PracticeEngine {
     if (wpmEl) wpmEl.textContent = this.liveWPM;
     if (accEl) accEl.textContent = `${this.liveAccuracy}%`;
     if (charEl) charEl.textContent = this.correctChars;
-    if (errEl) errEl.textContent = this.incorrectChars;
+    if (errEl) errEl.textContent = [...this.mistakes.values()].reduce((n,c)=>n+c,0);
   }
 
   updateStatusBadge(text) {
@@ -673,6 +629,7 @@ class PracticeEngine {
   }
 
   completeDrill() {
+    this.elapsedSec=this.startTime ? +((Date.now()-this.startTime)/1000).toFixed(1) : 0;
     this.status = "COMPLETE";
     this.stopTimer();
 
@@ -691,14 +648,21 @@ class PracticeEngine {
       wpm: this.liveWPM,
       accuracy: this.liveAccuracy,
       correctChars: this.correctChars,
-      errors: this.incorrectChars,
+      errors: [...this.mistakes.values()].reduce((n,c)=>n+c,0),
       durationSec: this.elapsedSec
     };
+    const previous = window.TypeEStorage.get().practiceHistory.find(r => r.focus === record.focus);
+    const comparison = document.querySelector('#drill-comparison');
+    comparison.hidden = !previous;
+    if (previous) {
+      comparison.textContent = 'Accuracy in this drill type: ' + previous.accuracy + '% → ' + record.accuracy + '%';
+    }
     window.TypeEStorage.savePracticeRecord(record);
+    document.dispatchEvent(new Event("progress-changed"));
 
     // Re-analyze keys to update target chips with new data
     this.analyzeKeys();
-    this.renderTargets();
+    foxCoach.targets(this);
 
     this.showResultsModal();
   }
@@ -713,23 +677,11 @@ class PracticeEngine {
     setTxt("#practice-res-acc", `${this.liveAccuracy}%`);
     setTxt("#practice-res-time", `${this.elapsedSec}s`);
 
-    // Dynamic coach feedback advice
-    const adviceEl = document.querySelector("#practice-feedback-text");
-    if (adviceEl) {
-      if (this.liveAccuracy >= 96 && this.liveWPM >= 60) {
-        adviceEl.textContent = "🏆 Phenomenal finger dexterity! Your mechanical accuracy is razor sharp. Try testing this momentum against the Ghost Racer on the Circuit!";
-      } else if (this.liveAccuracy >= 92) {
-        adviceEl.textContent = "✨ Great control! You maintain clean accuracy on tricky finger combinations. Focus on keeping a steady, relaxed rhythm without pausing.";
-      } else if (this.liveAccuracy >= 85) {
-        adviceEl.textContent = "⚡ Solid effort! You had a few hesitations on finger transitions. Try practicing this exercise again, prioritizing clean key strikes over speed.";
-      } else {
-        adviceEl.textContent = "🎯 Slow down your fingers and focus strictly on hitting the correct keys cleanly. Speed naturally follows mechanical accuracy!";
-      }
-    }
-
+    foxCoach.finish(this);
     const modal = document.querySelector("#modal-practice-results");
     if (modal) modal.classList.add("active");
   }
 }
 
 window.TypeEPractice = new PracticeEngine();
+

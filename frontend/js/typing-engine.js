@@ -271,6 +271,7 @@ class TypingEngine {
     this.liveWPM = 0;
     this.liveAccuracy = 100;
     this.recordedTimeline = [];
+    this.lastAccepted="";
     this.inputEl = null;
     this.displayEl = null;
     this.lastInputLength = 0;
@@ -294,7 +295,7 @@ class TypingEngine {
 
     if (this.displayEl) {
       this.displayEl.onclick = () => {
-        if (this.inputEl) this.inputEl.focus();
+        if (this.inputEl) this.inputEl.focus({ preventScroll: true });
       };
     }
   }
@@ -303,6 +304,9 @@ class TypingEngine {
     this.stopTimer();
     const state = window.TypeEStorage.get();
     this.status = "READY";
+    this.misses=[];
+    this.sessionKeys=new Map();
+    this.lastAccepted="";
     this.totalDuration = state.duration || 60;
     this.timeRemaining = this.totalDuration;
     this.startTime = null;
@@ -368,7 +372,7 @@ class TypingEngine {
     if (this.inputEl) {
       this.inputEl.value = "";
       this.inputEl.disabled = false;
-      this.inputEl.focus();
+      this.inputEl.focus({ preventScroll: true });
     }
 
     this.renderPassageSpans();
@@ -382,6 +386,7 @@ class TypingEngine {
   renderPassageSpans() {
     if (!this.displayEl) return;
     this.displayEl.innerHTML = "";
+    this.displayEl.scrollTop = 0;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < this.chars.length; i++) {
@@ -389,7 +394,7 @@ class TypingEngine {
       span.className = "char";
       span.id = `char-${i}`;
       if (this.chars[i] === "\n") {
-        span.textContent = "↵\n";
+        span.textContent = "↵";
       } else {
         span.textContent = this.chars[i];
       }
@@ -402,12 +407,21 @@ class TypingEngine {
   }
 
   handleSingleSourceInput(e) {
+    if(this.status==="COUNTDOWN" || this.inputEl.disabled){this.inputEl.value=this.lastAccepted;return}
     if (this.status === "FINISHED") {
       this.inputEl.value = this.inputEl.value.slice(0, this.chars.length);
       return;
     }
 
+    if (this.inputEl.value.length > this.chars.length) this.inputEl.value = this.inputEl.value.slice(0,this.chars.length);
+    if (this.startTime && Date.now() >= this.startTime+this.totalDuration*1000) {
+      this.inputEl.value=this.lastAccepted||'';
+      this.timeRemaining=0;
+      this.completeTest();
+      return;
+    }
     const currentVal = this.inputEl.value;
+    this.lastAccepted=currentVal;
     const currentLen = currentVal.length;
 
     // Start timer on first keystroke
@@ -425,6 +439,13 @@ class TypingEngine {
 
         this.totalAttempted++;
         const targetKey = expectedChar.toLowerCase();
+        const key=this.sessionKeys.get(targetKey)||{attempts:0,errors:0};
+        key.attempts++;
+        if(!isMatch){
+          key.errors++;
+          this.misses.push({expected:expectedChar,actual:typedChar});
+        }
+        this.sessionKeys.set(targetKey,key);
 
         if (isMatch) {
           this.correctChars++;
@@ -444,6 +465,7 @@ class TypingEngine {
       this.recalculateAccurateCounts(currentVal);
     }
 
+    this.previousIndex=this.currentIndex;
     this.lastInputLength = currentLen;
     this.currentIndex = Math.min(currentLen, this.chars.length);
 
@@ -477,7 +499,7 @@ class TypingEngine {
     const spans = this.displayEl.children;
     if (!spans || spans.length === 0) return;
 
-    for (let i = 0; i < spans.length; i++) {
+    for (let i = Math.min(this.previousIndex,currentVal.length); i <= Math.max(this.previousIndex,currentVal.length) && i<spans.length; i++) {
       const span = spans[i];
       span.className = "char";
       const isNewline = (this.chars[i] === "\n");
@@ -486,14 +508,14 @@ class TypingEngine {
       if (i < currentVal.length) {
         if (currentVal[i] === this.chars[i]) {
           span.classList.add("char-correct");
-          span.textContent = isNewline ? "↵\n" : (isSpace ? " " : this.chars[i]);
+          span.textContent = isNewline ? "↵" : (isSpace ? " " : this.chars[i]);
         } else {
           if (isSpace) {
             span.classList.add("char-space-incorrect");
             span.textContent = "␣";
           } else if (isNewline) {
             span.classList.add("char-incorrect");
-            span.textContent = "↵\n";
+            span.textContent = "↵";
           } else {
             span.classList.add("char-incorrect");
             span.textContent = this.chars[i];
@@ -501,15 +523,16 @@ class TypingEngine {
         }
       } else if (i === currentVal.length) {
         span.classList.add("char-current");
-        span.textContent = isNewline ? "↵\n" : (isSpace ? " " : this.chars[i]);
+        span.textContent = isNewline ? "↵" : (isSpace ? " " : this.chars[i]);
       } else {
-        span.textContent = isNewline ? "↵\n" : (isSpace ? " " : this.chars[i]);
+        span.textContent = isNewline ? "↵" : (isSpace ? " " : this.chars[i]);
       }
     }
 
     const active = spans[currentVal.length];
     if (active) {
-      active.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      const box = this.displayEl;
+      box.scrollLeft = Math.max(0,active.offsetLeft-box.clientWidth*.22);
     }
 
     const pct = Math.min(100, Math.round((currentVal.length / this.chars.length) * 100));
@@ -528,6 +551,9 @@ class TypingEngine {
       window.TypeEKeyboard.highlightKey(e.key, true);
     }
 
+    if(e.key==='Tab' && this.chars[this.currentIndex]==='\t'){
+      e.preventDefault();this.insertCharFromVirtualKey('\t');return;
+    }
     // Allow Enter key to input newline in code snippets
     if (e.key === "Enter" && this.chars[this.currentIndex] === "\n" && this.inputEl) {
       e.preventDefault();
@@ -543,8 +569,8 @@ class TypingEngine {
   }
 
   insertCharFromVirtualKey(char) {
-    if (!this.inputEl || this.status === "FINISHED") return;
-    this.inputEl.focus();
+    if (!this.inputEl || this.inputEl.disabled || this.status === "FINISHED") return;
+    this.inputEl.focus({ preventScroll: true });
 
     if (char === "Backspace") {
       this.inputEl.value = this.inputEl.value.slice(0, -1);
@@ -567,14 +593,14 @@ class TypingEngine {
       state.keyStatistics[key].errors++;
     }
     window.TypeEStorage.save();
-    if (window.TypeEKeyboard) {
+    if (window.TypeEKeyboard && !window.TypeERace) {
       window.TypeEKeyboard.updateKeyHeatmap(key);
     }
   }
 
-  startTest() {
+  startTest(start = Date.now()) {
     this.status = "RUNNING";
-    this.startTime = Date.now();
+    this.startTime = start;
     this.updateStatusUI("RUNNING");
     if (window.TypeESettings) window.TypeESettings.synth.playCountdown(true);
 
@@ -582,7 +608,9 @@ class TypingEngine {
     this.sampleRaceProgress();
 
     this.timerId = setInterval(() => {
-      this.timeRemaining--;
+      const remaining = Math.max(0,this.totalDuration-Math.floor((Date.now()-this.startTime)/1000));
+      if (remaining===this.timeRemaining) return;
+      this.timeRemaining=remaining;
       this.calcStats();
       this.updateTelemetryUI();
       this.sampleRaceProgress();
@@ -590,7 +618,7 @@ class TypingEngine {
       if (this.timeRemaining <= 0) {
         this.completeTest();
       }
-    }, 1000);
+    }, 100);
   }
 
   stopTimer() {
@@ -601,12 +629,12 @@ class TypingEngine {
   }
 
   calcStats() {
-    const elapsedMs = this.startTime ? (Date.now() - this.startTime) : 0;
-    const elapsedMins = Math.max(0.001, elapsedMs / 60000);
+    const elapsedMs = this.startTime ? Math.min(this.totalDuration*1000,Date.now() - this.startTime) : 0;
+    const elapsedMins = Math.max(1/60, elapsedMs / 60000);
     this.liveWPM = Math.round((this.correctChars / 5) / elapsedMins);
 
     if (this.totalAttempted > 0) {
-      this.liveAccuracy = Math.round((this.correctChars / this.totalAttempted) * 1000) / 10;
+      this.liveAccuracy = Math.round(((this.totalAttempted-this.misses.length) / this.totalAttempted) * 1000) / 10;
     } else {
       this.liveAccuracy = 100;
     }
@@ -629,6 +657,7 @@ class TypingEngine {
   }
 
   completeTest() {
+    if(this.status==="FINISHED")return;
     this.stopTimer();
     this.status = "FINISHED";
     if (this.inputEl) this.inputEl.disabled = true;
@@ -639,7 +668,7 @@ class TypingEngine {
     this.sampleRaceProgress();
 
     if (window.TypeERace) {
-      window.TypeERace.onRaceComplete(this.recordedTimeline, this.liveWPM, this.liveAccuracy, this.correctChars, this.incorrectChars, this.totalDuration - this.timeRemaining);
+      window.TypeERace.onRaceComplete(this.recordedTimeline, this.liveWPM, this.liveAccuracy, this.correctChars, this.misses.length, this.totalDuration - this.timeRemaining);
     }
   }
 
@@ -663,10 +692,10 @@ class TypingEngine {
     pill.className = "status-pill";
     if (st === "READY") {
       pill.classList.add("status-ready");
-      pill.innerHTML = `🏁 READY TO RACE`;
+      pill.innerHTML = `Ready to race`;
     } else if (st === "RUNNING") {
       pill.classList.add("status-running");
-      pill.innerHTML = `⚡ RACING LIVE`;
+      pill.innerHTML = `Racing`;
     } else if (st === "FINISHED") {
       pill.classList.add("status-finished");
       pill.innerHTML = `🏆 SPRINT FINISHED`;

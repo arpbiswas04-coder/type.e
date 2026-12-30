@@ -167,19 +167,26 @@ class KeyboardEngine {
     const layoutName = (state.keyboardLayout || "qwerty").toLowerCase();
     const rows = KEYBOARD_SPECS[layoutName] || KEYBOARD_SPECS.qwerty;
 
-    rows.forEach(row => {
+    // Finger assignments follow physical columns across all three layouts.
+    const fingers = ['Left pinky','Left ring','Left middle','Left index','Left index',
+      'Right index','Right index','Right middle','Right ring','Right pinky'];
+    rows.forEach((row, rowIndex) => {
       const rowEl = document.createElement("div");
       rowEl.className = "kb-row";
 
-      row.forEach(item => {
+      row.forEach((item, column) => {
         const keyEl = document.createElement("div");
         keyEl.className = "kb-key";
         keyEl.dataset.key = item.key.toLowerCase();
+        const finger = rowIndex === 4 ? (item.key === 'Space' ? 'Either thumb' : '') :
+          fingers[Math.max(0, Math.min(column - 1, 9))];
+        keyEl.dataset.finger = finger;
+        if (finger) keyEl.title = item.label + ' · ' + finger;
         // Exact proportional flex sizing for mathematical 15-unit row alignment
         keyEl.style.flex = `${item.w}`;
 
         // Error heatmap color for printable characters
-        if (item.key.length === 1) {
+        if (item.key.length === 1 && !window.TypeERace) {
           const hmClass = this.getKeyHeatmapClass(item.key);
           keyEl.classList.add(hmClass);
 
@@ -248,7 +255,7 @@ class KeyboardEngine {
 
   updateKeyHeatmap(key) {
     const root = this.container || document;
-    const el = root.querySelector(`[data-key="${key.toLowerCase()}"]`);
+    const el = root.querySelector(`[data-key="${CSS.escape(key.toLowerCase())}"]`);
     if (!el) return;
 
     el.classList.remove("hm-untested", "hm-excellent", "hm-low", "hm-med", "hm-high", "hm-critical");
@@ -270,7 +277,7 @@ class KeyboardEngine {
     const translated = this.translateInput(keyName);
     const k = translated.toLowerCase();
     const root = this.container || document;
-    const el = root.querySelector(`[data-key="${k}"]`) || (keyName === " " ? root.querySelector(`[data-key="space"]`) : null);
+    const el = root.querySelector(`[data-key="${CSS.escape(k)}"]`) || (keyName === " " ? root.querySelector(`[data-key="space"]`) : null);
     if (el) {
       if (isPressed) {
         el.classList.add("key-pressed");
@@ -285,7 +292,7 @@ class KeyboardEngine {
     const translated = this.translateInput(keyName);
     const k = translated.toLowerCase();
     const root = this.container || document;
-    const el = root.querySelector(`[data-key="${k}"]`) || (keyName === " " ? root.querySelector(`[data-key="space"]`) : null);
+    const el = root.querySelector(`[data-key="${CSS.escape(k)}"]`) || (keyName === " " ? root.querySelector(`[data-key="space"]`) : null);
     if (el) {
       const cls = isCorrect ? "key-feedback-correct" : "key-feedback-incorrect";
       el.classList.add(cls);

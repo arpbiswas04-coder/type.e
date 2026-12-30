@@ -61,153 +61,100 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // --------------------------------------------------------------------------
-// HOMEPAGE CONTROLLER — INDEPENDENT 5 CONFIGURATION CATEGORIES
-// --------------------------------------------------------------------------
+// Homepage modes share the storage schema used by the race engine.
 function initHomePage() {
-  const state = window.TypeEStorage.get();
-
-  const setActive = (selector, val, attr = "data-val") => {
-    document.querySelectorAll(selector).forEach(btn => {
-      btn.classList.toggle("active", btn.getAttribute(attr) === String(val));
-    });
+  const state = TypeEStorage.get();
+  const input = document.querySelector('#custom-text-input');
+  const language = document.querySelector('#prog-lang-select');
+  input.value = state.customPassage || '';
+  language.value = state.programmingLanguage || 'javascript';
+  language.onchange = () => { state.programmingLanguage = language.value; TypeEStorage.save(); };
+  const mode = () => state.promptChoice === 'custom' ? 'custom' :
+    state.difficulty === 'programming' ? 'programming' : 'normal';
+  const groups = {
+    '[data-mode]': mode,
+    '.opt-diff': () => state.difficulty,
+    '.opt-time': () => state.duration,
+    '.opt-layout': () => state.keyboardLayout,
+    '.prog-diff-pill': () => state.programmingDifficulty
   };
-
-  // Set initial UI state independently
-  setActive(".opt-diff", state.difficulty);
-  setActive(".opt-time", state.duration);
-  setActive(".opt-choice", state.promptChoice);
-  setActive(".opt-layout", state.keyboardLayout);
-
-  const customWrapper = document.querySelector("#custom-text-wrapper");
-  const customInput = document.querySelector("#custom-text-input");
-  if (customInput && state.customPassage) {
-    customInput.value = state.customPassage;
-  }
-
-  // Custom text box display is strictly governed by promptChoice
-  const updateCustomVisibility = () => {
-    if (customWrapper) {
-      customWrapper.style.display = (state.promptChoice === "custom") ? "flex" : "none";
+  function render() {
+    document.querySelector('#levels').hidden = mode() !== 'normal';
+    document.querySelector('#programming-config-panel').hidden = mode() !== 'programming';
+    document.querySelector('#custom-text-wrapper').hidden = mode() !== 'custom';
+    document.querySelector('#layout-name').textContent = state.keyboardLayout.toUpperCase();
+    for (const [selector, value] of Object.entries(groups)) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const selected = (btn.dataset.val || btn.dataset.mode || btn.dataset.pdiff) === String(value());
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', selected);
+      });
     }
-  };
-  updateCustomVisibility();
-
-  // Programming mode options panel visibility & state
-  const progPanel = document.querySelector("#programming-config-panel");
-  const progLangSelect = document.querySelector("#prog-lang-select");
-  const updateProgrammingPanelVisibility = () => {
-    if (progPanel) {
-      progPanel.style.display = (state.difficulty === "programming") ? "flex" : "none";
-    }
-  };
-  updateProgrammingPanelVisibility();
-
-  if (progLangSelect) {
-    progLangSelect.value = state.programmingLanguage || "javascript";
-    progLangSelect.onchange = () => {
-      state.programmingLanguage = progLangSelect.value;
-      window.TypeEStorage.save();
-    };
+    const code = mode() === 'programming';
+    const runs = code ? state.programmingHistory : state.testHistory;
+    const best = code ? state.programmingPersonalBests : state.personalBests;
+    document.querySelector('#recent').textContent = runs?.length
+      ? 'Best ' + (best?.highestWPM || Math.max(...runs.map(r => r.wpm))) + ' WPM  /  Last ' + runs[0].wpm + ' WPM →'
+      : 'Finish a race to unlock your ghost';
   }
-
-  const setProgDiffActive = (val) => {
-    document.querySelectorAll(".prog-diff-pill").forEach(pill => {
-      pill.classList.toggle("active", pill.getAttribute("data-pdiff") === String(val));
-    });
-  };
-  setProgDiffActive(state.programmingDifficulty || "intermediate");
-
-  document.querySelectorAll(".prog-diff-pill").forEach(pill => {
-    pill.onclick = (e) => {
-      e.preventDefault();
-      const pdiff = pill.dataset.pdiff;
-      setProgDiffActive(pdiff);
-      state.programmingDifficulty = pdiff;
-      window.TypeEStorage.save();
-    };
+  document.querySelector('.setup').addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (!btn || btn.id === 'btn-enter-arena') return;
+    if (btn.dataset.rival) {
+      document.querySelectorAll('[data-rival]').forEach(b=>{
+        b.classList.toggle('active',b===btn);
+        b.setAttribute('aria-pressed',b===btn);
+      });
+      start.firstChild.textContent = btn.dataset.rival==='friends' ? 'Create friend race ' : 'Start race ';
+      return;
+    }
+    const {mode, val, pdiff} = btn.dataset;
+    if (mode) {
+      if (['easy','medium','hard'].includes(state.difficulty)) state.textLevel = state.difficulty;
+      state.promptChoice = mode === 'custom' ? 'custom' : 'default';
+      state.difficulty = mode === 'programming' ? mode : state.textLevel || (state.difficulty === 'programming' ? 'medium' : state.difficulty);
+    }
+    if (btn.matches('.opt-diff')) state.textLevel = state.difficulty = val;
+    if (btn.matches('.opt-time')) state.duration = Number(val);
+    if (btn.matches('.opt-layout')) state.keyboardLayout = val;
+    if (pdiff) state.programmingDifficulty = pdiff;
+    TypeEStorage.save();
+    render();
   });
-
-  // CARD 1: DIFFICULTY LEVEL (Easy, Medium, Hard, Programming)
-  document.querySelectorAll(".opt-diff").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault();
-      const val = btn.dataset.val;
-      setActive(".opt-diff", val);
-      state.difficulty = val;
-      window.TypeEStorage.save();
-      updateProgrammingPanelVisibility();
-    };
+  render();
+  const start = document.querySelector('#btn-enter-arena');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target === document.body) start.click();
   });
-
-  // CARD 2: SET TIME (Independent)
-  document.querySelectorAll(".opt-time").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault();
-      const val = parseInt(btn.dataset.val, 10);
-      setActive(".opt-time", val);
-      state.duration = val;
-      window.TypeEStorage.save();
-    };
-  });
-
-  // CARD 3: CHOICE (Independent: strictly toggles default vs custom text)
-  document.querySelectorAll(".opt-choice").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault();
-      const val = btn.dataset.val;
-      setActive(".opt-choice", val);
-      state.promptChoice = val;
-      window.TypeEStorage.save();
-      updateCustomVisibility();
-    };
-  });
-
-  // CARD 4: KEYBOARD LAYOUT (Independent: QWERTY, Dvorak, Colemak)
-  document.querySelectorAll(".opt-layout").forEach(btn => {
-    btn.onclick = (e) => {
-      e.preventDefault();
-      const val = btn.dataset.val;
-      setActive(".opt-layout", val);
-      state.keyboardLayout = val;
-      window.TypeEStorage.save();
-    };
-  });
-
-  // ENTER THE ARENA CTA
-  const enterBtn = document.querySelector("#btn-enter-arena");
-  if (enterBtn) {
-    enterBtn.onclick = (e) => {
-      e.preventDefault();
-
-      if (state.promptChoice === "custom") {
-        const text = customInput ? customInput.value.trim() : "";
-        if (text.length < 15) {
-          if (window.TypeESettings) window.TypeESettings.showToast("Custom text must be at least 15 characters!", "error");
-          if (customInput) customInput.focus();
-          return;
-        }
-        state.customPassage = text;
-        window.TypeEStorage.save();
+  // Validate and commit a custom passage before leaving setup.
+  start.onclick = () => {
+    if (state.promptChoice === 'custom') {
+      const text = input.value.trim();
+      if (text.length < 15) {
+        TypeESettings.showToast('Custom text must be at least 15 characters!', 'error');
+        input.focus();
+        return;
       }
-
-      window.location.href = "race.html";
-    };
-  }
+      state.customPassage = text;
+      TypeEStorage.save();
+    }
+    window.location.href = document.querySelector('[data-rival=friends].active') ? 'race.html?friends' : 'race.html';
+  };
 }
 
 // --------------------------------------------------------------------------
 // RACE / TYPING PAGE CONTROLLER
 // --------------------------------------------------------------------------
 function initRacePage() {
-  window.TypeERace.init("#racing-circuit-svg");
+  window.TypeERace.init();
   window.TypeETyping.init("#typing-input", "#passage-display");
   window.TypeEKeyboard.init("#virtual-keyboard");
-  window.TypeETyping.setupTest();
+  window.TypeERace.enter();
 
   // Quick restart race
   const restartBtn = document.querySelector("#btn-restart");
   if (restartBtn) {
-    restartBtn.onclick = () => window.TypeETyping.setupTest();
+    restartBtn.onclick = () => window.TypeERace.retry();
   }
 
   // Quick Drill Weak Keys button above keyboard
@@ -224,14 +171,15 @@ function initRacePage() {
     retryBtn.onclick = () => {
       const modal = document.querySelector("#modal-results");
       if (modal) modal.classList.remove("active");
-      window.TypeETyping.setupTest();
+      window.TypeERace.retry();
     };
   }
 
   const practiceBtn = document.querySelector("#btn-results-practice");
   if (practiceBtn) {
     practiceBtn.onclick = () => {
-      window.location.href = "practice.html";
+      const key=window.TypeERace.practiceKey;
+      window.location.href = key ? 'practice.html?key='+encodeURIComponent(key) : 'practice.html';
     };
   }
 
@@ -256,3 +204,5 @@ function initAnalyticsPage() {
 function initPracticePage() {
   window.TypeEPractice.init();
 }
+
+

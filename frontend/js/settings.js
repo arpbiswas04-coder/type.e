@@ -142,7 +142,10 @@ function updateSoundButton() {
   const btn = document.querySelector("#btn-sound-toggle");
   if (!btn) return;
   const state = window.TypeEStorage.get();
-  btn.innerHTML = state.soundEnabled ? `🔊 SOUND: ON` : `🔇 SOUND: OFF`;
+  btn.setAttribute('aria-pressed', state.soundEnabled);
+  btn.title = state.soundEnabled ? 'Mute sounds' : 'Enable sounds';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>' +
+    (state.soundEnabled ? '<path d="M16 9q3 3 0 6M19 6q6 6 0 12"/>' : '<path d="m16 10 5 5m0-5-5 5"/>') + '</svg>';
   btn.classList.toggle("btn-primary", state.soundEnabled);
 }
 

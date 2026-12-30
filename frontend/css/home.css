@@ -1,368 +1,96 @@
-/* ==========================================================================
-   TYPE.E — HOMEPAGE STYLESHEET (home.css)
-   Neo-Brutalist Stage with home-background.jpeg Artwork & 5-Card Configuration Grid
-   ========================================================================== */
-
-.home-container {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+body.home{--gutter:5vw;min-height:100svh;overflow-x:clip;background:radial-gradient(ellipse at 87% 83%,#ffd287,transparent 49%),linear-gradient(125deg,#ff792d,#ff9d50 78%)}
+.home .app-header{width:calc(100% - 2 * var(--gutter));max-width:none;padding:clamp(14px,2.4vh,32px) 0}
+.home .app-header .nav-link{padding-inline:clamp(18px,2vw,40px)}
+.home main.launch{width:100%;max-width:none;margin:auto;grid-template-columns:48% 49%;column-gap:3%;padding:2vh var(--gutter) 4vh;grid-template-rows:auto auto auto;align-content:center}
+.home .intro h1{font-size:min(5.48vw,11vh);line-height:1.07;white-space:nowrap}
+.home .intro em{position:relative}
+.home .intro em svg{position:absolute;width:94%;left:3%;bottom:-.1em;color:#fff4c7}
+.home .intro p{font-size:clamp(15px,1.27vw,26px);margin:1.35em 0 1.25em}
+.home .setup{max-width:none;padding:clamp(19px,2.05vw,50px);gap:clamp(12px,1.8vh,27px);border-radius:clamp(22px,2.1vw,42px);box-shadow:0 24px 55px -24px #9e3a194b}
+.home .setup :is(legend,.prog-config-label){font-size:clamp(13px,1.04vw,23px);line-height:var(--row)}
+.home .setup{--row:clamp(46px,5.4vh,72px)}
+.home .setup :is(.segments,.prog-diff-pills) button{min-height:calc(var(--row) - 8px);font-size:clamp(13px,1vw,21px);padding-block:5px}
+.home .segments button.active{box-shadow:0 2px 6px #6726071c,inset 0 0 0 1px #ef5b1b33}
+.home .setup summary,.home #recent{font-size:clamp(13px,.98vw,20px)}
+.home .setup .start{background:linear-gradient(100deg,#fb641b,#e9470b);font-size:clamp(17px,1.25vw,26px);padding:clamp(12px,1.5vh,24px);box-shadow:0 4px 0 #ba3b08,0 9px 18px #d7471126}
+.home .start span{font-size:1.35em;line-height:1;transition:translate .2s}
+.home .start:hover span{translate:5px}
+.home .setup .start:active{transform:translateY(3px);box-shadow:none}
+.home #recent{justify-self:center;margin-top:1em}
+.home .fox-stage{height:100%;min-height:clamp(480px,76svh,59vw);isolation:auto;align-self:stretch;container-type:size}
+.home .fox-stage:before{display:none}
+.sunset,.orbit,.buddy,.keycap{position:absolute;pointer-events:none}
+.sunset{width:min(94cqw,86cqh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff3db,#ffdfac 64%,#ffbe7044);box-shadow:inset 0 2px #fff6}
+.night .sunset{background:linear-gradient(#aa572c,#f49b48a6,#6a321900)}
+.sunset:after{content:'';position:absolute;inset:97% 17% -4%;background:#81320052;filter:blur(10px);border-radius:50%}
+.orbit{width:110%;height:min(106%,80svh);color:#fff3cc;transform:rotate(-6deg)}
+.buddy{height:min(108cqh,137cqw);max-width:none;width:auto;aspect-ratio:2/3;object-fit:contain;mix-blend-mode:darken;mask-image:linear-gradient(transparent,#000 4%,#000 94%,transparent)}
+.keycap{display:grid;place-items:center;width:12cqw;aspect-ratio:1;border-radius:25%;font:800 6cqw/1 var(--font-display);color:#723721;background:linear-gradient(135deg,#fff,#fff1d4);box-shadow:inset 0 0 0 2px #fff8,0 .11em #ffd6a5,0 .2em #ea9b59,0 .45em .48em #9133074d}
+.key-a{left:4%;top:28%;rotate:-20deg}
+.key-enter{right:0;top:41%;rotate:16deg;width:16cqw;aspect-ratio:1.3;border-radius:23%}
+.key-shift{left:8%;bottom:16%;rotate:13deg}
+.home :focus-visible{outline:3px solid #673516;outline-offset:3px}
+.night .home :focus-visible{outline-color:#ffd99c}
+@media(min-width:761px) and (max-height:740px){
+ .home main.launch{padding-block:0 18px}
+ .home .setup{padding:17px 22px;gap:10px;--row:42px}
+ .home .intro p{margin:15px 0 10px}
+ .home #recent{margin-top:7px}
+}
+@media(max-width:960px) and (min-width:761px){
+ body.home{--gutter:3vw}
+ .home main.launch{grid-template-columns:54% 43%}
+ .home .intro h1{font-size:6.2vw}
+}
+@media(max-width:760px){
+ .home .app-header{padding-block:10px;gap:8px}
+ .home .app-header .nav-link{padding:7px 4px}
+ .home main.launch{display:flex;flex-direction:column;padding:10px var(--gutter) 24px;align-items:center;gap:0}
+ .home .intro h1{font-size:min(10.8vw,62px)}
+ .home .intro p{margin:13px auto 6px;font-size:clamp(12px,3.4vw,16px)}
+ .home .fox-stage{width:min(100%,470px);height:clamp(165px,28svh,300px);min-height:0;align-self:center;overflow:hidden;margin:0 0 -2px}
+ .orbit{height:auto}
+ .sunset{top:10%;width:75%;background:linear-gradient(#fff3df,#ffd690)}
+ .buddy{height:177%;top:-5%}
+ .key-a{top:36%;left:8%}
+ .key-enter{top:54%;right:7%}
+ .key-shift{display:none}
+ .home .setup{padding:16px;gap:11px;--row:40px}
+ .home .setup :is(legend,.prog-config-label){font-size:12px}
+ .home #recent{align-self:center}
+}
+@media(max-width:370px){.home .setup{padding:12px}.home .setup .prog-config-label{line-height:24px}}
+@media(prefers-reduced-motion:reduce){.home .start span{transition:none}}
+.home main.launch{overflow-x:clip}
+.home .keycap{scale:1}
+@media(min-width:761px) and (max-width:1100px){
+ .home .orbit{height:auto;width:103%}
+}
+@media(max-width:760px) and (max-height:800px){
+ .home main.launch{padding-block:3px 12px}
+ .home .fox-stage{height:22svh;min-height:146px}
+ .home .intro p{margin:10px auto 3px}
+ .home .setup{gap:9px;padding:12px}
+ .home #recent{margin-top:12px}
+}
+@media(max-width:760px){
+ .home .setup:has(#programming-config-panel:not([hidden])) .prog-config-group{display:flex;align-items:center;gap:6px}
+ .home .setup .prog-config-label{width:24%;flex-shrink:0}
+ .home .setup :is(.prog-select,.prog-diff-pills){flex:1;min-width:0}
+}
+@media(max-width:410px){
+ .home .setup:has(#programming-config-panel:not([hidden])) .prog-config-group:last-child{display:block}
+ .home .prog-config-group:last-child .prog-config-label{line-height:22px;float:none}
+ .home .setup .prog-diff-pills{width:100%}
+}
+/* Keep the original white-backed footage on a light surface throughout the loop. */
+.home .sunset{height:100%;width:min(91cqw,85cqh);aspect-ratio:auto;border-radius:40%;background:linear-gradient(#fff2df,#fff9ef 58%,#ffdeb5)}
+.home .orbit{z-index:auto}
+.home .fox-stage{isolation:auto}
+.home .buddy{height:min(102cqh,129cqw);mask-image:linear-gradient(transparent,#000 4%,#000 93%,transparent 97%),linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+.home .keycap{z-index:1}
+@media(max-width:760px){
+ .home .sunset{top:0;height:150%;width:80%}
+ .home .buddy{height:174%;top:-4%}
 }
 
-/* --------------------------------------------------------------------------
-   STAGE WRAPPER & HERO ARTWORK STAGE
-   Full-screen 100vw background artwork containing headline & keyboard
-   -------------------------------------------------------------------------- */
-.home-stage-wrapper {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.home-hero-stage {
-  width: 100%;
-  min-height: calc(100vh - 65px);
-  background-color: var(--color-bg);
-  background-image: url('../assets/images/home-background.jpeg');
-  background-repeat: no-repeat;
-  background-position: top center;
-  background-size: 100% auto;
-  border: none;
-  box-shadow: none;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  margin: 0;
-  position: relative;
-  overflow-x: hidden;
-}
-
-/* Open viewing window for headline and keyboard artwork in the full-screen image */
-.hero-artwork-spacer {
-  width: 100%;
-  height: clamp(340px, 34vw, 500px);
-  flex-shrink: 0;
-  pointer-events: none;
-}
-
-/* Balanced inner container for cards and CTA positioned in the empty lower space */
-.home-content-inner {
-  max-width: 1440px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 1.25rem 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-/* --------------------------------------------------------------------------
-   5 CONFIGURATION CARDS (EQUAL 1-ROW GRID ON DESKTOP)
-   -------------------------------------------------------------------------- */
-.config-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.config-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1.15rem;
-  align-items: stretch;
-}
-
-.config-card {
-  border: var(--border-heavy);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  padding: 1.15rem;
-  transition: transform var(--trans-fast), box-shadow var(--trans-fast);
-}
-
-.config-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-xl);
-}
-
-.config-card-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-bottom: var(--border-thick);
-  padding-bottom: 0.55rem;
-  margin-bottom: 0.85rem;
-}
-
-.config-card-icon {
-  font-size: 1.25rem;
-}
-
-.config-card-title {
-  font-size: 0.85rem;
-  font-weight: 950;
-  letter-spacing: 0.02em;
-}
-
-.config-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  flex: 1;
-}
-
-.config-btn {
-  border: var(--border-thick);
-  background: var(--color-surface-alt);
-  color: var(--color-black);
-  padding: 0.5rem 0.65rem;
-  text-align: left;
-  font-family: var(--font-main);
-  font-weight: 850;
-  font-size: 0.82rem;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  transition: transform var(--trans-fast), background-color var(--trans-fast);
-}
-
-.config-btn:hover {
-  transform: translate(-1px, -1px);
-  background: var(--color-surface);
-}
-
-.config-btn.active {
-  background: var(--color-primary) !important;
-  border-color: var(--color-black);
-  box-shadow: var(--shadow-md);
-  font-weight: 950;
-}
-
-.config-btn-sub {
-  font-size: 0.68rem;
-  font-weight: 750;
-  color: var(--color-muted);
-  text-transform: none;
-}
-.config-btn.active .config-btn-sub {
-  color: var(--color-black);
-}
-
-/* Custom Text Textarea inside Card 3 */
-.custom-text-wrapper {
-  margin-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.custom-text-box {
-  width: 100%;
-  height: 90px;
-  border: var(--border-thick);
-  background: var(--color-surface);
-  padding: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  resize: none;
-  outline: none;
-  box-shadow: inset 0 0 0 1px var(--color-black);
-}
-.custom-text-box:focus {
-  background: #FFFDE6;
-  border-color: var(--color-black);
-}
-
-/* --------------------------------------------------------------------------
-   PROGRAMMING MODE SUB-PANEL (INSIDE CARD 1)
-   -------------------------------------------------------------------------- */
-.programming-config-panel {
-  margin-top: 0.65rem;
-  border: var(--border-thick);
-  background: var(--color-surface);
-  padding: 0.75rem;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  animation: progFadeIn 0.16s ease-in;
-}
-
-@keyframes progFadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.prog-config-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.prog-config-label {
-  font-size: 0.68rem;
-  font-weight: 950;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-black);
-}
-
-.prog-select {
-  width: 100%;
-  border: var(--border-thick);
-  background: var(--color-surface-alt);
-  color: var(--color-black);
-  font-family: var(--font-main);
-  font-weight: 850;
-  font-size: 0.8rem;
-  padding: 0.45rem 0.55rem;
-  box-shadow: inset 0 0 0 1px var(--color-black);
-  cursor: pointer;
-  outline: none;
-}
-.prog-select:focus {
-  background: #FFFDE6;
-  border-color: var(--color-black);
-}
-
-.prog-diff-pills {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.35rem;
-}
-
-.prog-diff-pill {
-  border: 2px solid var(--color-black);
-  background: var(--color-surface-alt);
-  font-family: var(--font-main);
-  font-weight: 850;
-  font-size: 0.72rem;
-  padding: 0.35rem 0.15rem;
-  cursor: pointer;
-  text-align: center;
-  transition: background-color var(--trans-fast), transform var(--trans-fast);
-  box-shadow: 1px 1px 0px var(--color-black);
-}
-
-.prog-diff-pill:hover {
-  background: var(--color-surface);
-  transform: translateY(-1px);
-}
-
-.prog-diff-pill.active {
-  background: var(--color-secondary) !important;
-  color: var(--color-black) !important;
-  font-weight: 950;
-  box-shadow: 2px 2px 0px var(--color-black);
-}
-
-/* --------------------------------------------------------------------------
-   CTA SECTION
-   -------------------------------------------------------------------------- */
-.cta-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem 0;
-}
-
-.btn-enter-arena {
-  font-size: 1.45rem;
-  padding: 1.15rem 3.2rem;
-  background: var(--color-primary);
-  border: var(--border-heavy);
-  box-shadow: var(--shadow-xl);
-  font-weight: 950;
-  letter-spacing: 0.05em;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.btn-enter-arena:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 10px 10px 0px var(--color-black);
-  background: var(--color-primary-hover);
-}
-
-.btn-enter-arena:active {
-  transform: translate(3px, 3px);
-  box-shadow: 3px 3px 0px var(--color-black);
-}
-
-/* --------------------------------------------------------------------------
-   BOTTOM BRANDING
-   -------------------------------------------------------------------------- */
-.bottom-branding {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: var(--border-thick);
-  padding-top: 1.25rem;
-  font-size: 0.8rem;
-  font-weight: 850;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.bottom-brand-left {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--color-black);
-}
-
-.bottom-tagline {
-  letter-spacing: 0.15em;
-}
-
-/* --------------------------------------------------------------------------
-   RESPONSIVENESS
-   -------------------------------------------------------------------------- */
-@media (max-width: 1200px) {
-  .hero-artwork-spacer {
-    height: clamp(280px, 36vw, 420px);
-  }
-  .config-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 900px) {
-  .hero-artwork-spacer {
-    height: clamp(220px, 44vw, 340px);
-  }
-  .config-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 650px) {
-  .home-hero-stage {
-    background-size: cover;
-    background-position: top center;
-    padding: 0 0.85rem 1.5rem;
-  }
-  .hero-artwork-spacer {
-    height: 200px;
-  }
-  .config-grid {
-    grid-template-columns: 1fr;
-  }
-  .btn-enter-arena {
-    width: 100%;
-    font-size: 1.15rem;
-    padding: 0.9rem;
-  }
-}
