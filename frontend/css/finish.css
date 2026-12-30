@@ -178,3 +178,25 @@
  .finish-metrics div,.finish-actions button{padding-block:.55em}
  .mistake-scroll{max-height:16vh}
 }
+#friend-report button{display:grid;gap:3px;padding:10px 4px;border-radius:15px;background:var(--color-surface);color:var(--color-black);font:500 clamp(12px,.92vw,16px) var(--font-main);text-transform:none;letter-spacing:0}
+#friend-report button small{color:var(--ink);font-weight:700;font-size:.9em}
+#friend-report button:hover{background:var(--color-primary)}
+#driver-result{position:fixed;inset:0;margin:auto;max-height:92dvh;width:min(520px,92vw);padding:24px;border:none;border-radius:24px;color:var(--color-black);background:var(--color-surface)}
+#driver-result::backdrop{background:#22120788;backdrop-filter:blur(5px)}
+#driver-result form{display:flex;align-items:center;justify-content:space-between}
+#driver-result h2{font-size:28px;text-transform:none}
+#driver-result form button{width:40px;height:40px;border-radius:50%;font-size:24px;padding:0}
+#driver-result p{margin:4px 0 18px;color:var(--ink);font-weight:700}
+#driver-result dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#driver-result dl div{background:var(--color-surface-alt);padding:11px}
+#driver-result dd{font-size:21px}
+#review #practice-tip{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--color-surface-alt);font-size:14px}
+#practice-tip strong{font:700 17px var(--font-display);color:var(--color-black)}
+#practice-tip>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px}
+#practice-tip div :is(a,span){border-radius:10px;background:var(--color-surface);display:grid;justify-items:center;gap:2px;padding:7px;text-decoration:none;font-size:13px;color:var(--color-muted)}
+#practice-tip div a:hover{background:var(--color-primary)}
+#practice-tip kbd{font:700 16px var(--font-main);color:var(--ink)}
+@media(min-width:901px){
+ .finish-body:has(#friend-report:not([hidden])) .fox-medal{width:min(65%,26vh);margin-bottom:6px}
+ .finish-body:has(#friend-report:not([hidden])) #finish-headline{font-size:clamp(33px,5vh,70px)}
+}

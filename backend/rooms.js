@@ -22,7 +22,7 @@ module.exports = async function raceRoom(req,res) {
       if(body.length>64000) return reply({error:'Passage too large'},413);
     }
 
-    const {action,id,token,text,duration,score,done,wpm,elapsed,name,language,level}=JSON.parse(body);
+    const {action,id,token,text,duration,score,done,wpm,elapsed,name,language,level,summary}=JSON.parse(body);
     const now=Date.now();
     const joining=action==='create'||action==='join';
     if(joining && (typeof name!=='string'||!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,11}$/u.test(name)))
@@ -74,9 +74,18 @@ module.exports = async function raceRoom(req,res) {
     if(room.start && now>=room.start && !me.done && !me.left && now<room.start+room.duration*1000+3000){
       if(Number.isFinite(score))me.score=Math.min(1e6,Math.max(0,score));
       if(Number.isFinite(wpm))me.wpm=Math.max(0,Math.min(9999,wpm));
-      if(done===true){me.done=true;me.elapsed=Number.isFinite(elapsed)?Math.max(0,Math.min(room.duration,elapsed)):room.duration}
+      if(done===true){
+        me.done=true;
+        me.elapsed=Number.isFinite(elapsed)?Math.max(0,Math.min(room.duration,elapsed)):room.duration;
+        // Share only the numeric race totals, never individual keystrokes.
+        const fields=['attempts','errors','boosts','sentences','combos','saves'];
+        if(summary && fields.every(k=>Number.isSafeInteger(summary[k]) && summary[k]>=0 && summary[k]<=1e6)
+           && summary.errors<=summary.attempts){
+          me.summary=Object.fromEntries(fields.map(k=>[k,summary[k]]));
+        }
+      }
     }
-    const players=room.players.map(p=>({name:p.name,you:p===me,score:p.score,wpm:p.wpm,done:!!p.done,elapsed:p.elapsed,offline:!p.done&&(!!p.left||now-p.seen>20000)}));
+    const players=room.players.map(p=>({name:p.name,you:p===me,score:p.score,wpm:p.wpm,done:!!p.done,elapsed:p.elapsed,summary:me.done?p.summary:undefined,offline:!p.done&&(!!p.left||now-p.seen>20000)}));
     return reply({now,start:room.start,players});
   } catch {reply({error:'Invalid room request'},400)}
 }

@@ -28,12 +28,29 @@ function renderReview(engine){
   const weak=[...engine.sessionKeys].filter(([,s])=>s.errors)
     .sort((a,b)=>b[1].errors-a[1].errors || a[1].attempts-b[1].attempts);
   const tip=document.getElementById('practice-tip');
-  tip.textContent=weak.length?'Practice '+weak.slice(0,4).map(([k,s])=>display(k)+' × '+s.errors).join('  ·  ')+'. Counts include corrected mistakes.'
-    :engine.totalAttempted?'No missed keys this race. Try a harder passage.':'No keys typed. Race again when you’re ready.';
+  tip.replaceChildren();
+  const keyName=k=>({' ':'Space',',':'Comma','.':'Period',';':'Semicolon',"'":'Apostrophe'}[k]||display(k).toUpperCase());
+  if(weak.length){
+    const title=document.createElement('strong');
+    title.textContent='Keys to practice';
+    const note=document.createElement('span');
+    note.textContent='Choose a key for a drill. Counts include mistakes you corrected.';
+    const cards=document.createElement('div');
+    for(const [key,stats] of weak.slice(0,4)){
+      const drill=/^[ -~]$/.test(key);
+      const card=document.createElement(drill?'a':'span');
+      if(drill)card.href='practice.html?key='+encodeURIComponent(key);
+      const cap=document.createElement('kbd');
+      cap.textContent=keyName(key);
+      card.append(cap,'Missed '+stats.errors+(stats.errors===1?' time':' times'));
+      cards.append(card);
+    }
+    tip.append(title,note,cards);
+  }else tip.textContent=engine.totalAttempted?'No missed keys this race. Try a harder passage.':'No keys typed. Race again when you’re ready.';
   const details=document.getElementById('misses'),list=document.getElementById('miss-list');
   list.replaceChildren();
   details.hidden=!weak.length;
-  details.open=!!weak.length;
+  details.open=false;
   const pairs=new Map();
   for(const {expected,actual} of engine.misses){
     const id=JSON.stringify([expected,actual]);
@@ -51,8 +68,8 @@ function renderReview(engine){
   }
   details.querySelector('summary').textContent='Mistake breakdown ('+engine.misses.length+')';
   details.querySelector('.mistake-scroll').scrollTop=0;
-  const target=weak.find(([k])=>/^[a-z]$/.test(k))?.[0];
-  document.getElementById('btn-results-practice').textContent=target?'Practice '+target.toUpperCase():'Practice drill';
+  const target=weak.find(([k])=>/^[ -~]$/.test(k))?.[0];
+  document.getElementById('btn-results-practice').textContent=target?'Practice '+keyName(target):'Practice drill';
   return target;
 }
 
@@ -75,4 +92,43 @@ function reactToRace(wpm,accuracy,previousBest,attempts){
   document.getElementById('modal-results').dataset.pose=pose;
   document.getElementById('finish-headline').textContent=headline;
   document.getElementById('finish-note').textContent=note;
+}
+
+function renderStandings(order,compare){
+  const report=document.getElementById('friend-report');
+  const dialog=document.getElementById('driver-result');
+  report.hidden=false;
+  report.replaceChildren(...order.map(driver=>{
+    const place=1+order.filter(other=>compare(other,driver)<0).length;
+    const button=document.createElement('button');
+    const name=document.createElement('strong');
+    name.textContent=driver.name+(driver.you?' · You':'');
+    const stats=document.createElement('span');
+    stats.textContent=driver.offline?'Left race':driver.score+' m · '+driver.wpm+' WPM';
+    button.append(name,stats);
+    button.disabled=!driver.done;
+    if(driver.done){
+      const hint=document.createElement('small');
+      hint.textContent='View results →';
+      button.append(hint);
+      button.onclick=()=>{
+        dialog.querySelector('h2').textContent=name.textContent;
+        dialog.querySelector('p').textContent='Place '+place+' of '+order.length;
+        const metrics=[['Distance',driver.score+' m'],['Speed',driver.wpm+' WPM'],['Time',driver.elapsed.toFixed(1)+'s']];
+        const data=driver.summary;
+        if(data){
+          const correct=data.attempts-data.errors;
+          metrics.push(['Accuracy',data.attempts?(100*correct/data.attempts).toFixed(1)+'%':'—'],
+            ['Keystrokes',data.attempts],['Correct',correct],['Mistakes',data.errors],['Boosts',data.boosts],
+            ['Perfect sentences',data.sentences],['Word combos',data.combos],['Shield saves',data.saves]);
+        }
+        dialog.querySelector('dl').replaceChildren(...metrics.map(([title,value])=>{
+          const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+          dt.textContent=title;dd.textContent=value;row.append(dt,dd);return row;
+        }));
+        dialog.showModal();
+      };
+    }
+    return button;
+  }));
 }

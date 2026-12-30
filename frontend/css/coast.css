@@ -93,3 +93,8 @@ html:has(.coast),body.coast {height:100%;min-height:0;overflow:hidden;background
 #gear dd{color:var(--ink);font-weight:700;margin:0}
 #gear p{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--color-muted)}
 #friend-report div dd{font-size:clamp(12px,1vw,17px)}
+#track-loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#ffcf85,#ff802d);color:#492510;font:600 18px var(--font-main);gap:12px}
+#track-loading .welcome-fox{width:min(38vh,55vw);height:auto;aspect-ratio:1}
+#track-loading strong{font:900 clamp(52px,9vh,110px)/1 var(--font-display);letter-spacing:-.055em;color:white;margin-top:-.32em}
+.track-stripe{width:144px;height:14px;border-radius:5px;background:repeating-conic-gradient(#482610 0 25%,#fff3df 0 50%) 0 0/14px 14px}
+@media(prefers-reduced-motion:no-preference){.track-stripe{animation:stripe .6s linear infinite}@keyframes stripe{to{background-position:28px 0}}}

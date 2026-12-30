@@ -69,6 +69,10 @@ class RaceEngine {
       if(this.pausedAt || !this.car || engine.status==='FINISHED' || document.hidden || now-this.lastFrame<16) return;
       this.lastFrame=now;
       this.render(now);
+      if(!this.rendered){
+        this.rendered=true;
+        requestAnimationFrame(()=>byId('track-loading').remove());
+      }
       if(this.pendingStart){
         this.pendingStart=false;
         this.countdown(Date.now()+3000);
@@ -274,7 +278,7 @@ class RaceEngine {
   async sync(){
     try{
       const sent=Date.now(), finished=engine.status==='FINISHED';
-      const data=await this.request({action:'sync',id:this.id,token:this.token,score:this.car.meters,wpm:engine.liveWPM,done:finished,elapsed:this.finishTime});
+      const data=await this.request({action:'sync',id:this.id,token:this.token,score:this.car.meters,wpm:engine.liveWPM,done:finished,elapsed:this.finishTime,summary:finished?this.summary:undefined});
       this.others=data.players.filter(p=>!p.you);
       if(!data.start){
         byId('room-action').disabled=!this.others.length;
@@ -295,14 +299,7 @@ class RaceEngine {
         const place=1+order.filter(p=>compare(p,me)<0).length;
         const tied=order.some(p=>!p.you && compare(p,me)===0);
         label('race-winner-banner',(tied?'Tied · ':'')+'Place '+place+' of '+order.length);
-        const report=byId('friend-report');
-        report.hidden=false;
-        report.replaceChildren(...order.map(p=>{
-          const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
-          dt.textContent=p.name+(p.you?' · You':'');
-          dd.textContent=p.offline?'Left':p.score+' m · '+p.wpm+' WPM';
-          row.append(dt,dd);return row;
-        }));
+        renderStandings(order,compare);
         this.record.wonRace=place===1&&!tied;
         this.record.outcome=byId('race-winner-banner').textContent;
         TypeEStorage.save();
@@ -326,6 +323,8 @@ class RaceEngine {
     label('count','');
     byId('keytray').hidden=true;
     byId('gear').hidden=true;
+    const {boosts,sentences,combos,saves}=this.car;
+    this.summary={attempts:engine.totalAttempted,errors:engine.misses.length,boosts,sentences,combos,saves};
     this.practiceKey=renderReview(engine);
     const state=TypeEStorage.get(), duration=engine.totalDuration, isProgramming=this.code;
     const previousBest=(isProgramming?state.programmingPersonalBests:state.personalBests)?.highestWPM||0;

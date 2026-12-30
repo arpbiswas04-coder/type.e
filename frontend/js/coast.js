@@ -450,11 +450,11 @@ function createCoast(canvas,track) {
     suspend(player,distance,lane,dt);
     sun.target.position.copy(point(0,0,-6));
     sun.position.copy(sun.target.position).add(V(-20,40,-17));
-    const glance=Math.max(0,1-distance/6);
+    const ready=Math.max(0,1-distance/8);
     player.head.rotation.order='YXZ';
-    player.head.rotation.y=3.12*glance+.065*sin(now*.002);
-    player.head.rotation.x=.31*glance+.035*sin(now*.003);
-    player.head.rotation.z=.06*glance;
+    player.head.rotation.y=(.065+.14*ready)*sin(now*.002);
+    player.head.rotation.x=.08*ready*sin(now*.006)+.035*sin(now*.003);
+    player.head.rotation.z=.045*ready*sin(now*.004);
     player.head.rotation.z+=.23*sin(track.frame(distance+6).yaw-track.frame(distance).yaw);
     player.p.rotation.y=.065*Math.min(1,speed/25);
 
@@ -463,7 +463,7 @@ function createCoast(canvas,track) {
       boat.position.y=-.31+.09*sin(now*.0015+i);
       boat.rotation.z=.065*sin(now*.0018+i);
     });
-    player.tail.rotation.z=-.66+.14*sin(now*.005);
+    player.tail.rotation.z=-.66+(.14+.24*ready)*sin(now*.005);
     awards.forEach((award,i)=>{
       award.visible=i===Number(chain>=12);
       if(award.visible)place(award,meters+4*(12-chain%12),0,3.48+.1*sin(now*.004));
@@ -488,8 +488,7 @@ function createCoast(canvas,track) {
 
 // Retain the same race simulation on devices without hardware acceleration.
 function scenicFallback(canvas){
-  const ctx=canvas.getContext('2d'), fox=new Image();
-  fox.src='../assets/fox-face.jpg';
+  const ctx=canvas.getContext('2d');
   function box(color,x,y,w,h){
     ctx.fillStyle=color;
     ctx.fillRect(x,y,w,h);
@@ -521,7 +520,12 @@ function scenicFallback(canvas){
       }
       if(r.player&&boost)for(const x of [-.24,.14])box('#ffda47',x,-.1,.1,.45);
       for(const x of [-.5,.3])box('#272335',x,-.42,.2,.42);
-      if(r.player&&fox.naturalWidth)ctx.drawImage(fox,-.28,-1,.56,.56);
+      if(r.player){
+        ctx.fillStyle='#dc5e1a';
+        ctx.beginPath();ctx.moveTo(-.27,-.96);ctx.lineTo(0,-.77);ctx.lineTo(.27,-.96);
+        ctx.lineTo(.23,-.55);ctx.lineTo(0,-.44);ctx.lineTo(-.23,-.55);ctx.fill();
+        ctx.fillStyle='#fff4e5';ctx.beginPath();ctx.arc(0,-.72,.19,Math.PI,2*Math.PI);ctx.fill();
+      }
       box(r.player?'#fa6227':r.ghost?'#91ffff':r.lane<0?'#795af6':'#ffcb31',-.42,-.5,.84,.36);
       for(const x of [-.36,.18])box('#ffedc8',x,-.41,.18,.08);
       if(r.player||r.online){

@@ -22,6 +22,11 @@
   <link rel="stylesheet" href="../css/finish.css">
 </head>
 <body class="coast">
+ <div id="track-loading" role="status">
+   <div class="welcome-fox"></div>
+   <strong>Fox Bay</strong><span>Getting the track ready…</span>
+   <div class="track-stripe"></div>
+ </div>
  <main id="arena">
    <div id="view">
     <canvas id="world" aria-label="Fox kart on a tropical coastal circuit"></canvas>
@@ -112,7 +117,11 @@
        <div><dt><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>Word combos</dt><dd id="run-combos"></dd></div>
        <div><dt><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM8 11l3 3 5-5"/></svg>Shield saves</dt><dd id="run-saves"></dd></div>
      </dl>
-     <dl id="friend-report" hidden></dl>
+     <section id="friend-report" hidden aria-label="Driver results"></section>
+     <dialog id="driver-result" aria-labelledby="result-driver">
+       <form method="dialog"><h2 id="result-driver"></h2><button aria-label="Close driver results">×</button></form>
+       <p></p><dl></dl>
+     </dialog>
      </div>
      <section class="score-sheet">
        <div class="finish-title">
@@ -131,7 +140,7 @@
          </div>
          <div class="virtual-kb" id="session-keys" aria-label="Keys for this race"></div>
          <div class="heat-key"><span>Untyped</span><span>Correct</span><span>Missed</span></div>
-         <p id="practice-tip"></p>
+         <aside id="practice-tip"></aside>
          <details id="misses"><summary>Wrong key presses</summary>
            <div class="mistake-scroll">
              <table aria-label="Mistakes by key">
