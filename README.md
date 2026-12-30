@@ -1,691 +1,233 @@
-# TYPE.E — Arcade-Inspired Typing Speed Trainer
+# type.e
 
-<p align="center">
+**A typing race around Fox Bay.** Type the passage at the bottom of the screen to drive. Clean words build combos, perfect sentences earn distance, and a streak can save you from a mistake. Race your previous run or invite up to three friends, then turn the keys you missed into a practice session.
 
-  **TYPE SMARTER. IMPROVE FASTER.**
+![Four fox drivers racing along the beach, with the track map and typing ribbon visible](docs/screenshots/race.jpg)
 
-  An arcade-inspired typing platform that transforms ordinary typing practice into a competitive racing experience.
+[Run locally](#run-locally) · [Play](#play) · [Results and practice](#results-and-practice) · [Architecture](#architecture) · [Room protocol](#room-protocol) · [Deployment](#deployment) · [Verification](#verification)
 
-</p>
+## Run locally
 
----
+Use a recent Node.js release with npm and a modern browser. A physical keyboard works best on desktops, laptops and tablets. Enable WebGL for the 3D track.
 
-## About The Project
-
-**Type.e** is an arcade-inspired typing speed trainer designed to make improving typing speed, accuracy, and consistency more engaging and measurable.
-
-Traditional typing tests generally focus on displaying Words Per Minute (WPM) and accuracy. Type.e takes this concept further by combining real-time typing analytics, gamification, personalized practice, and a racing-inspired interface.
-
-Users can participate in timed typing challenges, compete against their previous best performances through a ghost racing system, identify frequently mistyped keys using a keyboard heatmap, and practice specific weaknesses through targeted exercises.
-
-The platform also introduces a dedicated **Programming Mode**, where users can improve their typing skills by working with actual code snippets from different programming languages.
-
-Rather than simply measuring how fast someone types, Type.e helps users understand their typing habits, locate areas that need improvement, and track their progress over time.
-
-**Measure. Locate. Improve.**
-
----
-
-## Table of Contents
-
-- [Key Features](#key-features)
-- [Application Modules](#application-modules)
-- [How It Works](#how-it-works)
-- [System Architecture](#system-architecture)
-- [Application Flowcharts](#application-flowcharts)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Running the Application](#running-the-application)
-- [Deployment on Render](#deployment-on-render)
-- [Data Storage](#data-storage)
-- [Future Improvements](#future-improvements)
-- [Contributing](#contributing)
-- [License](#license)
-
----
-
-## Key Features
-
-### 1. Multiple Typing Challenges
-
-Users can choose from different typing difficulty levels and customize their typing sessions.
-
-- Multiple difficulty levels: Easy, Medium, and Hard.
-- Custom text option to practice with user-provided content.
-- Multiple test durations: 30, 60, and 120 seconds.
-- Dedicated programming mode for code-based typing challenges.
-
-### 2. Real-Time Typing Analytics
-
-The typing engine continuously monitors the user's performance during a session.
-
-| Metric | Description |
-|---|---|
-| WPM | Measures the number of words typed per minute. |
-| Accuracy | Measures the percentage of correctly typed characters. |
-| Timer | Displays the remaining test duration. |
-| Correct Characters | Tracks correctly typed characters. |
-| Incorrect Characters | Tracks typing mistakes. |
-
-Characters are highlighted as the user types:
-
-- Green indicates a correctly typed character.
-- Red indicates an incorrectly typed character.
-- A cursor indicator highlights the current typing position.
-
-### 3. Keyboard Error Heatmap
-
-The keyboard heatmap provides a visual representation of typing accuracy for individual keys.
-
-It helps users identify:
-
-- Frequently mistyped keys.
-- Keys with higher error rates.
-- Areas that require additional practice.
-
-This transforms typing statistics into actionable feedback.
-
-### 4. Personalized Practice Mode
-
-Practice Mode focuses on improving the user's weakest keys rather than repeating generic typing exercises.
-
-It uses recorded typing performance to identify keys that need improvement and provides targeted exercises.
-
-The practice interface also includes:
-
-- Live character-level feedback.
-- Correct and incorrect character highlighting.
-- An on-screen keyboard.
-- Key-level visual feedback.
-- Physical keyboard input mapping.
-- Practice performance statistics.
-
-### 5. Ghost Racing System
-
-The Ghost Racing feature introduces a competitive element to typing practice.
-
-Users can race against a representation of their previous best performance.
-
-- Tracks the user's previous best performance.
-- Displays the ghost competitor on the racing circuit.
-- Makes improvement feel like a competitive challenge.
-- Maintains separate performance records for supported race categories.
-
-The objective is not simply to type quickly, but to outperform previous performance through consistent improvement.
-
-### 6. Programming Mode
-
-Programming Mode allows users to practice typing actual code instead of ordinary paragraphs.
-
-Available language categories include:
-
-- Python
-- JavaScript
-- C
-- C++
-- HTML
-- CSS
-- SQL
-- Random Language
-
-Users can select a programming difficulty:
-
-- Beginner
-- Intermediate
-- Advanced
-
-Programming challenges include authentic programming syntax, punctuation, indentation, brackets, and special characters.
-
-Programming Mode also maintains its own performance history and records, separate from normal typing challenges.
-
-### 7. Analytics Dashboard
-
-The analytics dashboard provides an overview of the user's typing performance.
-
-It includes:
-
-- Personal best records.
-- Recent typing sessions.
-- WPM progress visualization.
-- Historical performance data.
-- Programming and normal typing statistics.
-- CSV export functionality.
-
-Users can export their typing history for offline analysis.
-
-### 8. Arcade-Inspired User Interface
-
-Type.e uses a Neo-Brutalist visual style combined with arcade and racing-inspired elements.
-
-Design characteristics include:
-
-- Bold typography.
-- High-contrast colors.
-- Strong borders and offset shadows.
-- Interactive visual elements.
-- Racing-inspired track and player indicators.
-- Clear performance telemetry.
-
-The interface is designed to make the experience feel more like an arcade challenge than a conventional typing test.
-
----
-
-## Application Modules
-
-Type.e is divided into four primary application modules.
-
-| Module | Purpose |
-|---|---|
-| Home | Configure typing sessions, difficulty, duration, prompts, and programming challenges. |
-| Race | Main typing interface with racing visualization, live statistics, keyboard heatmap, and ghost competition. |
-| Practice | Targeted exercises based on frequently mistyped keys. |
-| Analytics | Performance history, personal bests, progress charts, and CSV export. |
-
-### Application Navigation
-
-**Home → Race → Analytics**
-
-Users can also access Practice Mode independently from the main navigation.
-
----
-
-## How It Works
-
-The application follows a straightforward workflow.
-
-1. The user opens Type.e and configures a typing challenge.
-2. The selected challenge determines the prompt, duration, and typing mode.
-3. The application initializes the typing session.
-4. The user starts typing using a physical keyboard.
-5. JavaScript compares each entered character against the target text.
-6. Performance metrics are updated continuously.
-7. The racing visualization reflects typing progress.
-8. The application calculates the final session statistics.
-9. The results are saved in browser LocalStorage.
-10. The analytics dashboard uses the stored records to display performance trends.
-
----
-
-## System Architecture
-
-Type.e follows a lightweight client-server architecture.
-
-The frontend is built using HTML5, CSS3, and Vanilla JavaScript. A Node.js server serves the frontend files and handles application routes.
-
-The browser handles the typing engine, performance calculations, visualizations, and user interactions. LocalStorage provides persistent storage for user-specific performance data.
-
-There is no external database or authentication server in the current implementation.
-
-### Architecture Diagram
-
-```mermaid
-flowchart TD
-    A["User"] --> B["Browser"]
-    B --> C["Node.js HTTP Server"]
-    C --> D["Frontend Application"]
-
-    D --> E["Home Module"]
-    D --> F["Race Module"]
-    D --> G["Practice Module"]
-    D --> H["Analytics Module"]
-
-    F --> I["Typing Engine"]
-    G --> I
-
-    I --> J["WPM and Accuracy Calculator"]
-    I --> K["Character Validation"]
-    I --> L["Keyboard Error Tracker"]
-    I --> M["Race Progress Controller"]
-
-    J --> N["Session Results"]
-    K --> N
-    L --> N
-    M --> N
-
-    N --> O["Browser LocalStorage"]
-    O --> H
-    O --> F
-    O --> G
-```
-
-### Component Responsibilities
-
-**Frontend — HTML5**
-
-Provides the structure of the application, including the home page, race interface, practice interface, and analytics dashboard.
-
-**Styling — CSS3**
-
-Controls the visual presentation, responsive layouts, typography, animations, keyboard visuals, and racing interface.
-
-**Application Logic — Vanilla JavaScript**
-
-Handles the core functionality:
-
-- Typing input processing.
-- Character-by-character validation.
-- WPM calculation.
-- Accuracy calculation.
-- Countdown timer.
-- Keyboard error tracking.
-- Ghost racing logic.
-- Practice exercises.
-- Analytics and CSV generation.
-- LocalStorage operations.
-
-**Server — Node.js**
-
-The Node.js native HTTP module serves static frontend assets and handles application routes.
-
-**Persistent Browser Storage — LocalStorage**
-
-Stores user-specific information such as typing history, personal bests, and performance records.
-
----
-
-## Application Flowcharts
-
-### 1. Typing Test Workflow
-
-```mermaid
-flowchart TD
-    A([Start]) --> B["Open Home Page"]
-    B --> C["Select Typing Mode"]
-    C --> D["Choose Difficulty and Duration"]
-    D --> E["Load Typing Prompt"]
-    E --> F["Initialize Typing Session"]
-    F --> G["Start Countdown"]
-    G --> H["User Types Characters"]
-
-    H --> I{"Character Correct?"}
-    I -->|Yes| J["Mark Character Correct"]
-    I -->|No| K["Mark Character Incorrect"]
-
-    J --> L["Update WPM and Accuracy"]
-    K --> L
-
-    L --> M["Update Keyboard Heatmap"]
-    M --> N{"Time Remaining?"}
-
-    N -->|Yes| H
-    N -->|No| O["Calculate Final Statistics"]
-    O --> P["Save Session Results"]
-    P --> Q["Display Results"]
-    Q --> R([End])
-```
-
-### 2. Practice Mode Workflow
-
-```mermaid
-flowchart TD
-    A([Start Practice]) --> B["Retrieve Previous Typing Statistics"]
-    B --> C["Analyze Key-Level Errors"]
-    C --> D["Identify Weakest Keys"]
-    D --> E["Generate Targeted Practice Text"]
-    E --> F["Display Practice Interface"]
-    F --> G["User Types"]
-
-    G --> H["Validate Characters"]
-    H --> I["Update Live Feedback"]
-    I --> J["Update On-Screen Keyboard"]
-    J --> K["Update Practice Statistics"]
-
-    K --> L{"Practice Complete?"}
-    L -->|No| G
-    L -->|Yes| M["Display Practice Results"]
-    M --> N["Update Stored Statistics"]
-    N --> O([End])
-```
-
-### 3. Ghost Racing Workflow
-
-```mermaid
-flowchart TD
-    A([Start Race]) --> B["Load Previous Best Record"]
-    B --> C{"Previous Record Exists?"}
-
-    C -->|Yes| D["Load Ghost Performance Data"]
-    C -->|No| E["Start Without Ghost"]
-
-    D --> F["Initialize Race"]
-    E --> F
-
-    F --> G["Track User Typing Progress"]
-    G --> H["Update Player Position"]
-    H --> I["Update Ghost Position"]
-    I --> J{"Race Finished?"}
-
-    J -->|No| G
-    J -->|Yes| K["Calculate Race Results"]
-    K --> L["Compare Race Performance"]
-    L --> M["Update Personal Best if Improved"]
-    M --> N["Save Race History"]
-    N --> O([End])
-```
-
-### 4. Analytics and Data Storage Workflow
-
-```mermaid
-flowchart TD
-    A([Session Completed]) --> B["Calculate Final WPM and Accuracy"]
-    B --> C["Generate Session Record"]
-    C --> D["Store Record in LocalStorage"]
-
-    D --> E["Open Analytics Dashboard"]
-    E --> F["Retrieve Stored History"]
-    F --> G["Calculate Performance Trends"]
-    G --> H["Display Personal Bests"]
-    G --> I["Display Progress Chart"]
-    G --> J["Display Recent Sessions"]
-
-    J --> K{"Export Requested?"}
-    K -->|Yes| L["Generate CSV File"]
-    L --> M["Download CSV"]
-    K -->|No| N["Continue Using Dashboard"]
-    M --> O([End])
-    N --> O
-```
-
----
-
-## Technology Stack
-
-Type.e uses a lightweight web technology stack without relying on large frontend frameworks.
-
-| Technology | Usage |
-|---|---|
-| HTML5 | Page structure and application components. |
-| CSS3 | Styling, layouts, animations, and responsive design. |
-| Vanilla JavaScript | Core application logic and interactive functionality. |
-| Node.js | JavaScript runtime for the server. |
-| Node.js HTTP Module | Native HTTP server for static file delivery and routing. |
-| LocalStorage API | Client-side persistence of user records and preferences. |
-| SVG / Canvas | Racing visuals and graphical interface elements, where used. |
-| Git | Version control. |
-| GitHub | Source code hosting and collaboration. |
-| Render | Web application hosting and deployment. |
-
-### Why Vanilla JavaScript?
-
-Vanilla JavaScript was chosen to keep the application lightweight and to implement the typing engine directly without depending on a large frontend framework.
-
-It also provides direct access to browser APIs such as:
-
-- Keyboard events.
-- LocalStorage.
-- Timers.
-- DOM manipulation.
-- File generation and downloads.
-
-### Why Node.js?
-
-Node.js provides a simple server environment for serving the frontend application and handling route navigation.
-
-The project uses the native HTTP module rather than introducing an additional backend framework.
-
----
-
-## Project Structure
-
-The repository follows a simple separation between the backend server and frontend application.
-
-```text
-Team-Zenith/
-│
-├── backend/
-│   └── server.js
-│
-├── frontend/
-│   ├── assets/
-│   │   ├── images/
-│   │   ├── fonts/
-│   │   └── sounds/
-│   │
-│   ├── css/
-│   │   ├── home.css
-│   │   ├── race.css
-│   │   ├── practice.css
-│   │   └── analytics.css
-│   │
-│   ├── js/
-│   │   ├── home.js
-│   │   ├── race.js
-│   │   ├── practice.js
-│   │   └── analytics.js
-│   │
-│   └── pages/
-│       ├── home.html
-│       ├── race.html
-│       ├── practice.html
-│       └── analytics.html
-│
-├── .gitignore
-├── package.json
-├── package-lock.json
-└── README.md
-```
-
-*Note: This is a logical overview of the application structure. Some asset and script filenames may differ from the actual repository.*
-
-### Backend
-
-`backend/server.js`
-
-- Creates the Node.js HTTP server.
-- Serves frontend files.
-- Handles application routes.
-- Uses the deployment-provided port through `process.env.PORT`.
-
-### Frontend
-
-`frontend/`
-
-Contains the user interface, stylesheets, application scripts, and page assets.
-
-The frontend is divided into modules to keep the different application features organized.
-
----
-
-## Installation and Setup
-
-Follow these steps to run Type.e locally.
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- [Node.js](https://nodejs.org/) — Version 18 or newer recommended.
-- npm — Included with Node.js.
-- [Git](https://git-scm.com/) — For cloning the repository.
-- A modern web browser such as Chrome, Edge, or Firefox.
-
-### Step 1: Clone the Repository
-
-Open a terminal and run:
-
-```bash
-git clone https://github.com/arpbiswas04-coder/GRID-COMMUNITY-HACKTOBERFEST.git
-```
-
-### Step 2: Navigate to the Project Directory
-
-```bash
-cd GRID-COMMUNITY-HACKTOBERFEST
-```
-
-### Step 3: Install Dependencies
-
-Install the dependencies defined in `package.json`:
-
-```bash
-npm install
-```
-
-### Step 4: Start the Application
-
-Run the following command:
-
-```bash
+```sh
+git clone https://github.com/arpbiswas04-coder/type.e.git
+cd type.e
 npm start
 ```
 
-This executes the project's configured start script:
+Open [localhost:3000](http://localhost:3000) or the URL printed in the terminal. The server tries the next port if the default is occupied. Set `PORT` to choose a different starting port. Stop the server with Ctrl+C.
 
-```bash
-node backend/server.js
-```
+The app runs directly from source. The server uses Node's built-in modules and the browser loads plain JavaScript, so there is no dependency installation or compilation step for local play. Use the Node server for room support and short page URLs.
 
-### Step 5: Open the Application
+## Play
 
-Once the server starts, open your browser and visit:
+Choose a driver name on your first visit. It appears on your number plate and in the room standings. Names can be 1–12 characters, must start with a letter or number and can include spaces, underscores and hyphens. Use the profile control to change yours.
 
-```text
-http://localhost:3000
-```
+| First visit | Race setup |
+| --- | --- |
+| ![Fox welcome and driver name field](docs/screenshots/welcome.jpg) | ![Home screen with race options](docs/screenshots/home.jpg) |
 
-The server also supports the following application routes:
+1. Select **Solo + ghost** to race computer drivers and replay your previous compatible solo run, or **Friends** to open the room menu.
+2. Choose **Text** for an easy, medium or hard passage, **Code** for a programming exercise, or **Custom** for your own passage of at least 15 characters.
+3. Select **30, 60 or 120 seconds** and a keyboard layout. QWERTY, Dvorak and Colemak are available.
+4. Start the race. Wait for the three-second countdown, then type the highlighted character. Steering and jumps are automatic. The race ends when the passage is complete or time runs out.
 
-| Route | Page |
-|---|---|
-| `/` | Home |
-| `/home` | Home |
-| `/race` | Race |
-| `/practice` | Practice |
-| `/analytics` | Analytics |
-| `/stats` | Analytics |
+<details>
+<summary>Code, custom passages and dark theme</summary>
 
-The application should now be running locally.
+Code mode supports JavaScript, Python, C, C++, HTML, CSS and SQL. Choose a language or a random selection. Match punctuation, whitespace and line breaks as shown.
 
----
+| Code setup | Custom passage |
+| --- | --- |
+| ![Language and difficulty controls](docs/screenshots/code.jpg) | ![Custom text editor](docs/screenshots/custom.jpg) |
 
-## Deployment on Render
+![Home in dark mode](docs/screenshots/night.jpg)
 
-Type.e can be deployed using [Render](https://render.com/).
+</details>
 
-Since the project uses a Node.js HTTP server, deploy it as a **Web Service**, rather than a Static Site.
+### Race with friends
 
-### Deployment Configuration
+The host chooses the passage settings, selects **Friends** and creates a room. Share the six-character room ID or invitation link. Everyone must connect to the same server and use a distinct name. On a local network, guests should use the host's reachable LAN address instead of their own localhost.
 
-| Setting | Value |
-|---|---|
-| Service Type | Web Service |
-| Repository | `arpbiswas04-coder/GRID-COMMUNITY-HACKTOBERFEST` |
-| Branch | `main` |
-| Runtime | Node |
-| Root Directory | Leave blank |
-| Build Command | `npm install` |
-| Start Command | `npm start` |
+| Create or join | Four drivers ready |
+| --- | --- |
+| ![Room ID input](docs/screenshots/join.jpg) | ![Full lobby and named cars](docs/screenshots/room.jpg) |
 
-### Deployment Steps
+The host can start with **2–4 drivers**. Everyone receives the same passage and duration. The minimap shows where the other cars are. The room pictured here is an example from a local session.
 
-1. Push the latest project changes to GitHub.
-2. Sign in to Render.
-3. Select **New → Web Service**.
-4. Connect your GitHub account.
-5. Select the Type.e repository.
-6. Configure the deployment settings listed above.
-7. Choose an available region and instance plan.
-8. Click **Create Web Service**.
-9. Wait for the deployment to complete.
-10. Open the public URL provided by Render.
+| Shared countdown | Settings and scoring |
+| --- | --- |
+| ![Four cars waiting for the countdown](docs/screenshots/countdown.jpg) | ![In-race settings panel](docs/screenshots/settings.jpg) |
 
-The application uses `process.env.PORT` in its Node.js server, allowing Render to provide the port required by the hosting environment.
+Press **Esc** or use the pause control. In solo mode you can resume, restart or leave. **Alt+R** restarts a solo race. In multiplayer the shared clock keeps running while you open the menu.
 
-**Note:** Render's free web services may spin down after inactivity. The first request after a spin-down can take longer to load.
+<details>
+<summary>Solo pause menu</summary>
 
----
+![Resume, restart and leave controls](docs/screenshots/pause.jpg)
 
-## Data Storage
+</details>
 
-Type.e currently uses the browser's **LocalStorage API** to maintain user-specific information.
+### How scoring works
 
-### Information Stored
+| Event | Effect |
+| --- | --- |
+| Correct character | +4 m |
+| Five correct words in a row | +15 m |
+| Perfect sentence | +50 m |
+| 12 clean keys | Shield absorbs one streak-breaking mistake |
+| 24 keys in the chain | Nitro adds 30 m and resets the chain |
 
-Depending on the feature and session type, stored information includes:
+Bonuses stack. A clean 24-character passage containing five words earns **191 m** from 96 m of typing, 15 m for the combo, 50 m for the sentence and 30 m for nitro. The end of the passage counts as a sentence boundary.
 
-- Typing session history.
-- Personal best records.
-- WPM and accuracy statistics.
-- Key-level typing performance.
-- Practice-related performance data.
-- Programming challenge records.
-- User preferences.
+[Race scoring](frontend/js/race-engine.js) recalculates distance from the current input after edits. Deleting and retyping a word cannot collect its bonus twice. **WPM** uses correct characters remaining divided by five and by elapsed minutes. **Accuracy** counts attempts, including mistakes you later corrected. That is why a corrected passage can earn a clean sentence bonus while accuracy stays below 100%.
 
-### How LocalStorage Works
+## Results and practice
+
+![Post-race placement, bonuses, key heatmap, practice suggestions and standings](docs/screenshots/results.jpg)
+
+Start with **Keys to practice**. Each suggestion identifies an expected key and how often you missed it. Expand the mistake breakdown to compare the expected character with what you actually typed. Choose a practice action to drill a weak key.
+
+| Compare a friend's totals | Practice with the fox |
+| --- | --- |
+| ![Another driver's race summary](docs/screenshots/friend.jpg) | ![Guided key drill with finger hints and keyboard](docs/screenshots/practice.jpg) |
+
+In a room, select a finished driver's result to compare speed, accuracy, distance and bonuses. Individual keystrokes and mistake pairs stay on that driver's device.
+
+**Practice** offers key drills, combos, tricky words and rhythm exercises. The coach uses recent errors to suggest keys, shows finger guidance and tracks a daily goal of five drills. Focus mode hides distractions.
+
+| Focus mode | Drill feedback |
+| --- | --- |
+| ![Focused typing exercise](docs/screenshots/focus.jpg) | ![Completed practice drill](docs/screenshots/drill.jpg) |
+
+**Stats** compares recent runs with an earlier group of the same kind. Check personal bests by duration, accuracy, WPM spread and activity streaks. Scroll down to inspect individual runs or export history as CSV before clearing it.
+
+| Progress and coaching | Speed chart and history |
+| --- | --- |
+| ![Fox coach and personal records](docs/screenshots/stats.jpg) | ![Speed trend and race history](docs/screenshots/history.jpg) |
+
+All screenshots were captured at 1440 × 900 using sample drivers and practice history. Open any image for a larger view.
+
+## Architecture
+
+A single Node process serves the pages and coordinates rooms. Each browser runs its own typing engine, draws the track and stores its own training history.
 
 ```mermaid
-flowchart TD
-    A["User Completes Typing Session"] --> B["Generate Session Data"]
-    B --> C["Convert Data into JSON"]
-    C --> D["Save to Browser LocalStorage"]
-
-    D --> E["User Opens Application Again"]
-    E --> F["Read Stored Data"]
-    F --> G["Parse JSON"]
-    G --> H["Display Previous Records"]
+flowchart LR
+    subgraph Browser
+        Home[Home and driver setup] --> Race[Race controller]
+        Race <--> Engine[Typing and timing]
+        Race --> Scene[3D track or Canvas fallback]
+        Race --> Review[Results and heatmap]
+        Review --> Practice[Guided drills]
+        Practice --> Store[(Browser storage)]
+        Race --> Store
+        Store --> Stats[Analytics and CSV]
+        Store --> Home
+    end
+    subgraph Node
+        HTTP[HTTP server] --> Files[Frontend files]
+        API[Room handler] <--> Rooms[(In-memory rooms)]
+        HTTP --> API
+    end
+    Files --> Home
+    Race <-->|JSON polling| HTTP
 ```
 
-### Important Storage Considerations
+### Where to make changes
 
-- Data is stored locally in the user's browser.
-- No external database is required.
-- Records are generally available when the user returns using the same browser and origin.
-- Clearing browser storage can permanently remove saved records.
-- Data does not automatically synchronize between devices or browsers.
-- A fresh browser or device starts with its own local records.
+| Area | Source | Responsibility |
+| --- | --- | --- |
+| HTTP | [server.js](backend/server.js) | Static files, page aliases, health probe and API routing |
+| Rooms | [rooms.js](backend/rooms.js) | Membership, host permissions, shared start time, scores and expiry |
+| Pages | [HTML](frontend/pages) · [CSS](frontend/css) · [assets](frontend/assets) | Page structure, responsive styling, mascot and media |
+| Shared UI | [app.js](frontend/js/app.js) · [arcade.js](frontend/js/arcade.js) · [settings.js](frontend/js/settings.js) | Intro, navigation, preferences and sound |
+| Race | [typing-engine.js](frontend/js/typing-engine.js) · [race-engine.js](frontend/js/race-engine.js) | Passages, input, timing, distance, ghost runs and room synchronization |
+| World | [coast.js](frontend/js/coast.js) · [circuit.js](frontend/js/circuit.js) · [lagoon.js](frontend/js/lagoon.js) | Rendering, course, minimap, water and terrain |
+| Drivers | [rally.js](frontend/js/rally.js) · [bay.js](frontend/js/bay.js) | Cars, fox models and effects |
+| Feedback | [review.js](frontend/js/review.js) · [keyboard.js](frontend/js/keyboard.js) | Results, mistakes and virtual keys |
+| Training | [practice.js](frontend/js/practice.js) · [coach.js](frontend/js/coach.js) | Drills and recommendations |
+| History | [storage.js](frontend/js/storage.js) · [analytics.js](frontend/js/analytics.js) | Local records, comparisons, charts and exports |
+
+Page entry points are `/` or `/home`, `/race`, `/practice` and `/stats` (also `/analytics`). Results appear inside the race page. A link such as `/practice.html?key=f` opens a targeted drill.
+
+## Room protocol
+
+All room actions use `POST /api/race` with `Content-Type: application/json`. Each driver receives a private token for subsequent requests. Share only the invitation link or room ID.
+
+```mermaid
+sequenceDiagram
+    participant H as Host
+    participant S as Node server
+    participant G as Guest
+    H->>S: create (name, passage, duration, language, level)
+    S-->>H: Room ID and host token
+    H-->>G: Share room ID
+    G->>S: join (ID, name)
+    S-->>G: Guest token and host passage settings
+    H->>S: start (ID, host token)
+    S-->>H: Server time and scheduled start
+    G->>S: sync (ID, guest token)
+    S-->>G: Same start time and roster
+    loop While racing
+        H->>S: sync (score, WPM)
+        G->>S: sync (score, WPM)
+        S-->>H: Player positions
+        S-->>G: Player positions
+    end
+    H->>S: sync (done, elapsed, summary)
+    G->>S: sync (done, elapsed, summary)
+    H->>S: sync
+    S-->>H: Finished drivers and available summaries
+```
+
+- **Create and join.** The host sends the actual passage in `text` (up to 20,000 characters). Guests receive that string instead of generating a new passage locally.
+- **Start and sync.** Polling intervals are approximately 450 ms in the lobby and 200 ms during play. The server schedules the start 3.5 seconds ahead. Clients use the returned server time to align the countdown.
+- **Finish.** The server accepts numeric totals for attempts, errors, boosts, sentences, combos and shield saves. A driver can receive other drivers' summaries after finishing. Scores are client-reported, so rooms are intended for friendly competition.
+- **Leave and expire.** Leaving as host closes a waiting lobby. Inactive lobby drivers time out after about 20 seconds. Waiting rooms expire after ten minutes. Started rooms expire one minute after the scheduled finish. Restarting the process clears all rooms.
+
+### Data boundaries
+
+Driver name, preferences, race history, ghost data and drill records live in browser storage. They do not follow you to another browser or origin. Clearing site data removes them. Room members receive the shared passage, names and race counters. **Keep private text and confidential code out of shared passages.**
+
+## Deployment
+
+For a Render deployment, connect this repository as a **Node web service** with these settings.
+
+| Setting | Value |
+| --- | --- |
+| Branch | `main` |
+| Root | Repository root |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Health check path | `/health` |
+| Instances | One, because rooms live in process memory |
+
+The server reads `PORT` from the environment. For an external monitor, send a GET request to your service URL followed by `/health`. A healthy process responds with HTTP 200 and `{"status":"ok"}`. HEAD is also supported. This checks HTTP availability only. It does not create a room or test rendering.
+
+The 3D scene uses a local [Three.js build](frontend/vendor/three.min.js) and has a Canvas fallback. Two optional Poly Haven Rock Face 03 maps, `diff.jpg` and `nor_gl.jpg`, can be loaded from `../venv/coast/` relative to the repository root. These local textures are excluded from Git. Fresh clones may show procedural terrain instead of the exact cliff detail in the screenshots.
+
+## Verification
+
+Run these checks against the port printed by the server.
+
+```sh
+curl -i http://localhost:3000/health
+curl -I http://localhost:3000/health
+```
+
+| Manual check | Expected result |
+| --- | --- |
+| Finish a solo run, then repeat the same mode and duration | A ghost replays the previous run |
+| Correct an error with Backspace | Distance updates and the original miss remains in the review |
+| Create a room in one browser profile and join from three others | Four distinct drivers see the same passage and countdown |
+| Try a duplicate name, fifth driver or late join | The server rejects the join with HTTP 409 |
+| Finish at different speeds and inspect each result | Each finished driver has a separate summary |
+| Start a suggested drill and reload Stats | Local activity persists on the same browser and origin |
+
+If guests see **Room not found**, verify the service URL, port and room ID. A restart, expired lobby or separate server instance can also invalidate an invitation. If the track falls back to 2D, check browser hardware acceleration and WebGL support.
 
 ---
 
-## Future Improvements
-
-Type.e provides a foundation that can be expanded into a more comprehensive typing improvement platform.
-
-Potential future developments include:
-
-- **User Authentication:** Accounts and personalized profiles.
-- **Cloud Synchronization:** Synchronize typing records across devices.
-- **Global Leaderboards:** Compare performance with other users.
-- **Multiplayer Racing:** Real-time typing competitions.
-- **Advanced Analytics:** More detailed typing consistency and error analysis.
-- **Custom Practice Generation:** Generate exercises from individual typing weaknesses.
-- **Additional Keyboard Layouts:** Expand support for different keyboard layouts.
-- **Accessibility Improvements:** Better keyboard navigation and accessibility support.
-- **Mobile Optimization:** Improve usability on mobile and tablet devices.
-
----
-
-## Contributing
-
-Contributions, suggestions, and feature improvements are welcome.
-
-If you would like to contribute:
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Make your changes.
-4. Commit your changes with a descriptive message.
-5. Push the branch to your fork.
-6. Open a Pull Request.
-
----
-
-## License
-
-No explicit open-source license is specified here. Please check the repository's license file or add a license before redistributing or reusing the project.
-
----
-
-## Acknowledgements
-
-Developed as part of **Hack Day Haldia × GRID Community**.
-
-Built with a focus on combining typing practice, gamification, programming, and performance analytics into one interactive experience.
-
-<p align="center">
-
-  **TYPE.E**
-
-  *Measure. Locate. Improve.*
-
-</p>
+Built by **Team Zenith** for **Hack Day Haldia × GRID Community**. See the [Three.js license](frontend/vendor/three-license.txt) for the bundled renderer.
